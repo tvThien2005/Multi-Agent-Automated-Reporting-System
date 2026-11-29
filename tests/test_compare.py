@@ -17,3 +17,16 @@ def test_normalizes_decimal_date_and_null() -> None:
         [{"amount": Decimal("1.23456"), "day": date(2026, 10, 1), "value": None}],
         [{"amount": 1.23455, "day": "2026-10-01", "value": None}],
     )
+
+
+def test_column_permutation_must_be_consistent_for_every_row():
+    assert results_match([(1, 20), (2, 30)], [(30, 2), (20, 1)], ignore_column_order=True)
+    assert not results_match([(1, 20), (2, 30)], [(20, 1), (2, 30)], ignore_column_order=True)
+
+
+def test_column_permutation_preserves_duplicates_and_order():
+    assert not results_match([(1, 2), (1, 2)], [(2, 1)], ignore_column_order=True)
+    assert not results_match(
+        [(1, 20), (2, 30)], [(30, 2), (20, 1)], order_matters=True, ignore_column_order=True
+    )
+    assert not results_match([(1, 2)], [(1, 2, 3)], ignore_column_order=True)

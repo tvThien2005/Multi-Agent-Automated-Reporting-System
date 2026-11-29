@@ -1,0 +1,366 @@
+{
+  "audit_at_utc": "2026-11-25T15:20:59.033041+00:00",
+  "purpose": "gold_sql_validation_only_no_model_evaluation",
+  "questions_sha256": "fd1395098003af4f7271e465f1ea234a2ddc7ae50c3d9f620861239f75f35048",
+  "schema_sha256": "ea2c4d882a67184fbcda22bcd6089b00c2e022eefb38edee9c24192f151a73e1",
+  "seed_profile": {
+    "orders": 20000,
+    "start_date": "2025-11-13",
+    "end_date": "2026-11-12"
+  },
+  "ground_truth_sha256": "fc316f4206efa56d0a4cc29e2ba883865ef925a322631cd5f9a3570df8b73a2e",
+  "difficulty_counts": {
+    "easy": 14,
+    "medium": 18,
+    "hard": 10,
+    "unanswerable": 8
+  },
+  "planted_insight_checks": {
+    "Q057": true,
+    "Q061": true
+  },
+  "passed": 42,
+  "failed": 0,
+  "records": [
+    {
+      "id": "Q001",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "2f1b28cd4cdca32126592b32663f7b2356082ae3ce5f51d33438906c8a0ec003"
+    },
+    {
+      "id": "Q002",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "6b86e3f8beeed39adc2aceed2e2d21887cc4650dc07bf91888c5d9e181ff9a43"
+    },
+    {
+      "id": "Q003",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "b7fcfe02f4b1f04b9e613037e9365ce8daa834d1d802b9d746f52a521739baea"
+    },
+    {
+      "id": "Q004",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "0990c175f8df918a5b0315b8a6b076ccc608971116438e5cb40db4458ab34135"
+    },
+    {
+      "id": "Q005",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "0e5a8d7ca8a46d5369aded7c512aeebd8c81bd5b8737303e6bb3f05cf9c235d7"
+    },
+    {
+      "id": "Q006",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "ae35cd50ff8d756970f82e9f835633ada586078e0e83a61128d5c0c9616667a5"
+    },
+    {
+      "id": "Q007",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 18,
+      "result_sha256": "d9109e1436ef901c2e952dd7bb4f4bc6041ecaf819920d4bb5cb5503e148527e"
+    },
+    {
+      "id": "Q008",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "2ed005d6f6a18bf6d6d95c5e2e80adb7e1a21f6804549f48597dc95e67c8a852"
+    },
+    {
+      "id": "Q009",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "5704bccae89a81711afec8515cdd3491aa61e61832db8829b68e1df216f16c47"
+    },
+    {
+      "id": "Q010",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "4e5d2ab4c76fbd2793b12f82b23c48ed3f839e4dd62443452db039a8c0ab9a41"
+    },
+    {
+      "id": "Q011",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "207b34250a84734c8645522c335f04d6c9d74847dddece98cde9cef346503283"
+    },
+    {
+      "id": "Q012",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "2d5b85ba0edc5a4e80dbc4c5fa7919fa16d62fae5819051b7d1949942c02ae6e"
+    },
+    {
+      "id": "Q013",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "9a5509d1f60f9be1651fc72b7a588c9d967f4428207f826377c69933539e61c4"
+    },
+    {
+      "id": "Q014",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "4f04ee4851baacb1cd94f7e16f8c06c2c155ce13c494ceb078393d123a6305c5"
+    },
+    {
+      "id": "Q015",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 10,
+      "result_sha256": "a7a4660b82a100e43965d48442758e60bf560cbd1d988abd98c064089237a0e1"
+    },
+    {
+      "id": "Q016",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "45b889a318156147ecb77b9a9966cdf4fe301e0ee303592dbd0977a48fb1c4fc"
+    },
+    {
+      "id": "Q017",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "c979f40aeae626373bd396b99da4a396a0dfd6cc1f71c3d663438ef595ec9e89"
+    },
+    {
+      "id": "Q018",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 2,
+      "result_sha256": "91aab7f7aaf98a765dd1296d89a6d6f98d5e116ac0889598ce0590ebc6ff25e3"
+    },
+    {
+      "id": "Q019",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "2998fef3edb5585e9fc54d6a24b13864a4212b7e23b6fefa66fec6b32865f121"
+    },
+    {
+      "id": "Q020",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 4,
+      "result_sha256": "e31202833bffdb3879f84b2fb9a07924902f67aabe1bcb2761b00041ffbe6850"
+    },
+    {
+      "id": "Q021",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "ce5fd9efa7d893842ed07afff7f6df7a86188cc2c50785bc3f0410820fbe6154"
+    },
+    {
+      "id": "Q022",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 10,
+      "result_sha256": "784ac50cf0be2da8aa581d8554e59d790ebea871a25fff5884fdcff05d3e42f1"
+    },
+    {
+      "id": "Q023",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "efc3583baccd02642af8f176c9107542e3ddbed1767aeb906aa55c96c3594656"
+    },
+    {
+      "id": "Q024",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 20,
+      "result_sha256": "bfee8bc9414e726cbe8385e1fb1c660a3d7ec77e9abba067ed74b9c00e0a5aa2"
+    },
+    {
+      "id": "Q025",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "81b87a6391098de4aa709fa8507f638eec3b094e7fa52c06b1aa849b54fc26fe"
+    },
+    {
+      "id": "Q026",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [
+        "empty_result_needs_fixture"
+      ],
+      "row_count": 0,
+      "result_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "Q027",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 18,
+      "result_sha256": "707f84b05319b3ff89c630b44ff075297aa1814513905b969a593630e2d7e60f"
+    },
+    {
+      "id": "Q031",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "dc9fa800edf7eb7b26063dd1fbe963f8c1ae56697df77ef2bbea0d62d1461ec6"
+    },
+    {
+      "id": "Q038",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "ab3fc06a81e11e06ecebf82afe063c1e3bf769767aa0c280c9d5942fada3a143"
+    },
+    {
+      "id": "Q039",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 4,
+      "result_sha256": "0264e38d06a96ce0d83ca7b5118e513b3dcab860d841638cdf4e3e7bd280b780"
+    },
+    {
+      "id": "Q041",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 1,
+      "result_sha256": "4a19642f1d56b1035d4805c94ec461b3ae55eb54d25f72cf39836467ab1b9499"
+    },
+    {
+      "id": "Q043",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 3,
+      "result_sha256": "58b62448b920923aad20c05ef86f912e2720f74bf3eb86640bb745b2cb2e5916"
+    },
+    {
+      "id": "Q044",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 10,
+      "result_sha256": "a0eb57ec8870587f0a5e137f361773bad80adeb2c32950e077a6d7feef65495c"
+    },
+    {
+      "id": "Q046",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 2,
+      "result_sha256": "ede7ad968c80b80c05c5ab211c0e73c22a09e9fc3271d728bd67acb286546af1"
+    },
+    {
+      "id": "Q048",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "c13ce9c69ca77a2cb2c1299933404d5debcaa53d743c57ce881c8e65ffe7ad79"
+    },
+    {
+      "id": "Q050",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "bc4d2bb52e010f045b3c44ecd60321b4356ea12371b9d00eb47003b0ae7cb74a"
+    },
+    {
+      "id": "Q051",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 5,
+      "result_sha256": "f92cb2b96e982e857fe6f33bdda0762a7ef92e8b4b41d7f61a9e1dec28159da4"
+    },
+    {
+      "id": "Q053",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 4,
+      "result_sha256": "e44a3b97f6e0df4c15480866feef00091e63c261bb8c471564517a6d126fd933"
+    },
+    {
+      "id": "Q055",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [
+        "all_zero_or_null_needs_fixture"
+      ],
+      "row_count": 1,
+      "result_sha256": "7360328c5f051657dd2dfdc00593d69ec2d832f3605989bae16593fe59dcba97"
+    },
+    {
+      "id": "Q057",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 6,
+      "result_sha256": "8a9b4537953fef1773ea9f2cd2adb75bea4293683c19aa6c03d5e5b016a59081"
+    },
+    {
+      "id": "Q059",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 10,
+      "result_sha256": "ac60c3985277e40bfca6dca407e0bb718521c5fe0a699b5438951fac99278cff"
+    },
+    {
+      "id": "Q061",
+      "split": "dev",
+      "status": "passed",
+      "warnings": [],
+      "row_count": 2,
+      "result_sha256": "7836268dd8b223b27d9823134546bd740d0b3564b8729633d3fe95e8c46ecd8b"
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 import urllib.error
+import io
+import json
+
+import pytest
 
 from pydantic import BaseModel
 
-from src.llm.client import LLMClient
+from src.llm.client import LLMClient, LLMRequestError, rate_limit_details
 
 
 class Answer(BaseModel):
@@ -16,7 +20,13 @@ def test_cache_and_structured_output(tmp_path) -> None:
         calls.append(1)
         return '{"answer":"ok"}'
 
-    client = LLMClient(base_url="https://example.test", api_key="key", model="model", cache_directory=tmp_path, transport=transport)
+    client = LLMClient(
+        base_url="https://example.test",
+        api_key="key",
+        model="model",
+        cache_directory=tmp_path,
+        transport=transport,
+    )
     assert client.complete_structured(Answer, [{"role": "user", "content": "x"}]).answer == "ok"
     assert client.complete_structured(Answer, [{"role": "user", "content": "x"}]).answer == "ok"
     assert len(calls) == 1
@@ -31,7 +41,81 @@ def test_retries_transient_failure(tmp_path) -> None:
             raise urllib.error.URLError("offline")
         return "done"
 
-    client = LLMClient(base_url="https://example.test", api_key="key", model="model", cache_directory=tmp_path, transport=transport)
+    client = LLMClient(
+        base_url="https://example.test",
+        api_key="key",
+        model="model",
+        cache_directory=tmp_path,
+        transport=transport,
+    )
     content, _ = client.complete([{"role": "user", "content": "x"}], retries=1, use_cache=False)
     assert content == "done"
     assert len(attempts) == 2
+
+
+def test_http_request_identifies_app_and_keeps_credentials_in_auth_header(tmp_path, monkeypatch):
+    def urlopen(request, **kwargs):
+        assert request.get_header("User-agent") == "VietReport/0.1"
+        assert request.get_header("Authorization") == "Bearer secret-key"
+        assert "secret-key" not in request.full_url
+        return io.BytesIO(json.dumps({"choices": [{"message": {"content": "OK"}}]}).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    client = LLMClient(
+        base_url="https://example.test", api_key="secret-key", model="m", cache_directory=tmp_path
+    )
+    assert client.complete([], use_cache=False)[0] == "OK"
+
+
+def test_http_forbidden_exposes_safe_detail_and_is_not_retried(tmp_path, monkeypatch):
+    calls = []
+
+    def urlopen(request, **kwargs):
+        calls.append(request)
+        raise urllib.error.HTTPError(
+            request.full_url,
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(b'{"error":{"message":"blocked: secret-key; error code: 1010"}}'),
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    client = LLMClient(
+        base_url="https://example.test", api_key="secret-key", model="m", cache_directory=tmp_path
+    )
+    with pytest.raises(LLMRequestError) as exc:
+        client.complete([], use_cache=False, retries=3)
+    assert exc.value.status_code == 403
+    assert "1010" in str(exc.value)
+    assert "secret-key" not in str(exc.value)
+    assert len(calls) == 1
+
+
+def test_provider_cooldown_and_daily_limit_parsing():
+    assert rate_limit_details("tokens per minute (TPM). Please try again in 20.4525s.") == (
+        20.4525,
+        False,
+    )
+    assert rate_limit_details("tokens per day (TPD). Please try again in 1h2m3s.") == (3723.0, True)
+    assert rate_limit_details("Please try again in 20s.", {"Retry-After": "25"}) == (25.0, False)
+
+
+def test_http_rate_limit_carries_cooldown(tmp_path, monkeypatch):
+    def urlopen(request, **kwargs):
+        raise urllib.error.HTTPError(
+            request.full_url,
+            429,
+            "Too Many Requests",
+            {"Retry-After": "21"},
+            io.BytesIO(b'{"error":{"message":"tokens per minute: Please try again in 20.4525s."}}'),
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    client = LLMClient(
+        base_url="https://example.test", api_key="key", model="m", cache_directory=tmp_path
+    )
+    with pytest.raises(LLMRequestError) as exc:
+        client.complete([], use_cache=False, retries=0)
+    assert exc.value.status_code == 429
+    assert exc.value.retry_after_seconds == 21

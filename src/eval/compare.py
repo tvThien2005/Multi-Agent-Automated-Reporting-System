@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import permutations
 from typing import Any, Iterable, Mapping, Sequence
 
 
@@ -47,12 +48,30 @@ def results_match(
     """Compare result rows as a sequence or a multiset, as configured."""
     expected = normalize_rows(
         expected_rows,
-        ignore_column_order=ignore_column_order,
+        ignore_column_order=False,
         decimal_places=decimal_places,
     )
     actual = normalize_rows(
         actual_rows,
-        ignore_column_order=ignore_column_order,
+        ignore_column_order=False,
         decimal_places=decimal_places,
     )
-    return expected == actual if order_matters else Counter(expected) == Counter(actual)
+    if len(expected) != len(actual):
+        return False
+    if not expected:
+        return True
+    width = len(expected[0])
+    if any(len(row) != width for row in expected + actual):
+        return False
+    if not ignore_column_order:
+        return expected == actual if order_matters else Counter(expected) == Counter(actual)
+    # One consistent permutation for the entire result, never sort cells in each
+    # row independently: that would confuse genuinely different query results.
+    if width > 8:
+        raise ValueError("Column-order-independent comparison supports at most 8 columns.")
+    expected_counts = Counter(expected)
+    for order in permutations(range(width)):
+        aligned = [tuple(row[index] for index in order) for row in actual]
+        if (expected == aligned) if order_matters else (expected_counts == Counter(aligned)):
+            return True
+    return False
