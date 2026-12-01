@@ -118,7 +118,7 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 | **Port** | `5432` | `5432` |
 | **Database** | `E-commerce` | `E-commerce` |
 | **Username** | `vietreport_admin` | `vietreport_reader` |
-| **Password** | `vietreport_admin_password` | `vietreport_reader_password` |
+| **Password** | `POSTGRES_ADMIN_PASSWORD` trong `.env` | `POSTGRES_PASSWORD` trong `.env` |
 | **Quyền hạn** | Toàn quyền (DDL / DML) | Chỉ SELECT, Read-only transaction, timeout 10s |
 
 ---
@@ -139,3 +139,29 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
   ```bash
   docker exec -it vietreport_postgres psql -U vietreport_admin -d E-commerce
   ```
+
+---
+
+## 5. Đánh giá Text-to-SQL baseline
+
+Điền `BASELINE_API_KEY` trong `.env`. Model và endpoint Groq được quản lý tại `configs/models.yaml`; không lưu API key trong repository.
+
+Runner gửi `configs/schema_prompt.txt` cho LLM theo mặc định. File này mô tả bảng/cột, quy tắc nghiệp vụ và phạm vi ngày của dữ liệu seed. SQL guard vẫn lấy danh sách bảng từ `db/init/01_schema.sql`. Có thể chọn file khác bằng `--schema` và `--ddl-schema` tương ứng; kết quả JSON ghi lại cả hai đường dẫn.
+
+Điểm `summary` so các giá trị mà câu hỏi yêu cầu. Trong `eval/questions.jsonl`, `order_matters` chỉ bật khi thứ tự được hỏi; `score_columns` chọn các cột gold bắt buộc; `allow_extra_columns` cho phép tối đa hai cột phụ trong SQL của model. Phép chiếu cột phụ phải giống nhau ở mọi hàng. Kết quả vẫn ghi `strict_summary` và `strict_correct` để so với cách chấm khớp toàn bộ cột/thứ tự trước đây. Vì quy tắc chấm đã đổi, không so trực tiếp điểm `summary` mới với điểm baseline cũ nếu chưa chấm lại cùng SQL.
+
+```powershell
+# Chỉ kiểm tra toàn bộ gold SQL của tập phát triển, không gọi LLM
+python eval/run_eval.py --split dev --preflight-only
+
+# Chạy baseline một lượt gọi LLM cho mỗi câu dev; kết quả JSON nằm ở eval/results/
+python eval/run_eval.py --split dev --config baseline_sql --runs 1
+```
+
+Runner mặc định chờ 30 giây giữa các câu để tránh giới hạn token/phút. Nếu Groq trả 429, nó chờ theo `Retry-After` hoặc thời gian trong thông báo lỗi và thử lại tối đa 3 lần (tổng cộng tối đa 4 request cho một câu). Có thể chỉnh khoảng chờ bằng `--delay-seconds 90`; các lượt request thực tế được ghi ở `request_attempts` trong kết quả.
+
+`eval/questions.jsonl` là tập benchmark chuẩn: 24 câu `dev` và 6 câu `heldout`. Chỉ chạy held-out khi chốt đánh giá cuối:
+
+```powershell
+python eval/run_eval.py --split heldout --confirm-final
+```

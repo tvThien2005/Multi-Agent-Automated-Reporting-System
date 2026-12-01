@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import combinations
 from typing import Any, Iterable, Mapping, Sequence
 
 
@@ -43,16 +44,46 @@ def results_match(
     order_matters: bool = False,
     ignore_column_order: bool = False,
     decimal_places: int = 4,
+    score_columns: Sequence[str] | None = None,
+    allow_extra_columns: bool = False,
 ) -> bool:
-    """Compare result rows as a sequence or a multiset, as configured."""
+    """Compare required gold values, optionally allowing extra model columns."""
+    expected_source = list(expected_rows)
+    actual_source = list(actual_rows)
+    if score_columns is not None:
+        required = [column.lower() for column in score_columns]
+        if not required or len(required) != len(set(required)):
+            raise ValueError("score_columns must contain unique column names.")
+        expected_source = [
+            {column: row[column] for column in required}
+            for row in expected_source
+        ]
     expected = normalize_rows(
-        expected_rows,
+        expected_source,
         ignore_column_order=ignore_column_order,
         decimal_places=decimal_places,
     )
     actual = normalize_rows(
-        actual_rows,
+        actual_source,
         ignore_column_order=ignore_column_order,
         decimal_places=decimal_places,
     )
-    return expected == actual if order_matters else Counter(expected) == Counter(actual)
+
+    def rows_equal(candidate: list[tuple[Any, ...]]) -> bool:
+        return expected == candidate if order_matters else Counter(expected) == Counter(candidate)
+
+    if not allow_extra_columns:
+        return rows_equal(actual)
+    if not expected or not actual:
+        return rows_equal(actual)
+    expected_width = len(expected[0])
+    actual_width = len(actual[0])
+    if actual_width < expected_width or actual_width > expected_width + 2:
+        return False
+    if any(len(row) != actual_width for row in actual):
+        return False
+    for indices in combinations(range(actual_width), expected_width):
+        projected = [tuple(row[index] for index in indices) for row in actual]
+        if rows_equal(projected):
+            return True
+    return False

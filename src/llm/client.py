@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -22,10 +23,34 @@ Message = dict[str, str]
 Transport = Callable[[dict[str, Any]], str]
 
 
+class LLMRequestError(RuntimeError):
+    """Provider failure with status and optional rate-limit wait time."""
+
+    def __init__(
+        self, message: str, *, status_code: int | None = None, retry_after: float | None = None
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after = retry_after
+
+
 @dataclass(frozen=True)
 class CompletionMetadata:
     cached: bool
     latency_seconds: float
+    attempts: int = 0
+
+
+def _retry_after(headers: Any, body: str) -> float | None:
+    """Prefer the provider header; Groq also reports seconds in its 429 body."""
+    header = headers.get("Retry-After") if headers else None
+    if header:
+        try:
+            return max(0.0, float(header))
+        except ValueError:
+            pass
+    match = re.search(r"Please try again in (\d+(?:\.\d+)?)s", body, re.IGNORECASE)
+    return float(match.group(1)) if match else None
 
 
 class LLMClient:
@@ -50,11 +75,23 @@ class LLMClient:
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "VietReport/0.1",
+            },
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
-            data = json.loads(response.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                data = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            raise LLMRequestError(
+                f"LLM provider returned HTTP {exc.code}: {body[:500]}",
+                status_code=exc.code,
+                retry_after=_retry_after(exc.headers, body),
+            ) from exc
         return data["choices"][0]["message"]["content"]
 
     def complete(
@@ -66,6 +103,8 @@ class LLMClient:
         retries: int = 2,
         use_cache: bool = True,
         json_mode: bool = False,
+        response_format: dict[str, Any] | None = None,
+        reasoning_effort: str | None = None,
     ) -> tuple[str, CompletionMetadata]:
         payload: dict[str, Any] = {
             "model": self.model,
@@ -73,8 +112,12 @@ class LLMClient:
             "max_tokens": max_tokens,
             "messages": messages,
         }
-        if json_mode:
+        if response_format is not None:
+            payload["response_format"] = response_format
+        elif json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if reasoning_effort is not None:
+            payload["reasoning_effort"] = reasoning_effort
         key = {"url": self.base_url, **payload}
         if use_cache and (cached := self.cache.get(key)) is not None:
             return cached, CompletionMetadata(cached=True, latency_seconds=0.0)
@@ -84,12 +127,20 @@ class LLMClient:
                 content = self.transport(payload)
                 if use_cache:
                     self.cache.put(key, content)
-                return content, CompletionMetadata(cached=False, latency_seconds=time.perf_counter() - started)
-            except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError) as exc:
-                retryable = not isinstance(exc, urllib.error.HTTPError) or exc.code in {429, 500, 502, 503, 504}
+                return content, CompletionMetadata(
+                    cached=False, latency_seconds=time.perf_counter() - started, attempts=attempt + 1
+                )
+            except (LLMRequestError, urllib.error.URLError, RuntimeError) as exc:
+                retryable = not isinstance(exc, LLMRequestError) or exc.status_code in {
+                    429, 500, 502, 503, 504
+                }
                 if attempt >= retries or not retryable:
+                    if isinstance(exc, LLMRequestError):
+                        raise
                     raise RuntimeError(f"LLM request failed: {exc}") from exc
-                time.sleep((2**attempt) + random.uniform(0, 0.2))
+                backoff = (2**attempt) + random.uniform(0, 0.2)
+                wait = max(backoff, exc.retry_after + 1.0) if isinstance(exc, LLMRequestError) and exc.retry_after is not None else backoff
+                time.sleep(wait)
         raise AssertionError("unreachable")
 
     def complete_structured(self, model_type: type[T], messages: list[Message], **kwargs: Any) -> T:

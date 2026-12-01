@@ -1,0 +1,29 @@
+PostgreSQL, tiền tệ VNĐ. Dùng đúng tên bảng/cột vật lý chữ thường dưới đây, KHÔNG đặt trong dấu nháy kép.
+Ký hiệu: col? = có thể NULL; col→bảng = khóa ngoại tới bảng.id; num = numeric; ts = timestamp; a|b = ví dụ/giá trị phân loại.
+
+khu_vuc(id, tenkhuvuc)
+danh_muc(id, tendanhmuc)
+san_pham(id, tensanpham, danhmucid→danh_muc, giaban num, gianhap num, trangthai: active|inactive|discontinued)
+khach_hang(id, hoten?, email?, sodienthoai?, khuvucid?→khu_vuc, ngaydangky date, phankhuc?: Silver|Gold|Platinum|VIP|New|Inactive)
+khuyen_mai(id, makhuyenmai, mota?, phantramgiam num 0-100, ngaybatdau date, ngayketthuc date)
+don_hang(id, khachhangid→khach_hang, ngaydat date, trangthai: Đang xử lý|Đã xác nhận|Đang giao hàng|Đã giao hàng|Đã hủy, tongtien num, khuvucid?→khu_vuc, lydohuy?)
+don_hang_khuyen_mai(donhangid→don_hang, khuyenmaiid→khuyen_mai, sotiengiam num) -- PK (donhangid, khuyenmaiid)
+chi_tiet_don_hang(id, donhangid→don_hang, sanphamid→san_pham, soluong int, dongia num, thanhtien num = soluong*dongia)
+thanh_toan(id, donhangid→don_hang, sanphamid?→san_pham, phuongthuc: Tiền mặt|Chuyển khoản|Momo|VNPay|Thẻ tín dụng, sotien num, trangthai: Chờ xử lý|Thành công|Thất bại|Hoàn tiền, ngaythanhtoan? date, loaigiaodich: Thanh toán|Hoàn tiền|Điều chỉnh)
+van_chuyen(id, donhangid→don_hang, nhavanchuyen?: GHN|GHTK|Viettel Post|J&T, phivanchuyen num, ngaygiaodukien? date, ngaygiaothucte? date, trangthai: Đang xử lý|Đã xác nhận|Đang giao hàng|Đã giao hàng|Đã hủy)
+danh_gia(id, donhangid→don_hang, sanphamid→san_pham, diem int 1-5, binhluan?, ngaydanhgia date)
+ton_kho(sanphamid→san_pham là PK, soluongton int, capnhatluc ts) -- tồn hiện tại, không có lịch sử
+phieu_nhap(id, sanphamid→san_pham, nhacungcap?, soluong int, dongianhap num, ngaynhap date)
+
+Phạm vi dữ liệu và giới hạn:
+- Đơn hàng trong bộ dữ liệu seed có ngaydat từ 13/11/2025 đến 12/11/2026 (bao gồm hai ngày). Đây là phạm vi dữ liệu, không phải ngày hiện tại. Không suy ra tháng ngoài phạm vi là 0 hoặc có dữ liệu đầy đủ.
+- Database không có bảng/cột lưu lượt truy cập website, phiên truy cập hay lượt xem trang. Từ chối câu hỏi cần traffic hoặc tỷ lệ chuyển đổi từ traffic.
+- Database không có định nghĩa ROI khuyến mãi, chi phí chiến dịch đầy đủ hoặc quy tắc quy lợi ích/doanh thu cho từng khuyến mãi. sotiengiam chỉ là tiền giảm trên đơn; không đủ để tính ROI. Từ chối câu hỏi yêu cầu ROI nếu không được cung cấp thêm công thức và dữ liệu cần thiết.
+
+Ghi chú nghiệp vụ:
+- Doanh thu: loại đơn trangthai='Đã hủy'. Doanh thu theo sản phẩm dùng chi_tiet_don_hang.thanhtien (dongia = giá lúc bán). san_pham.giaban/gianhap là giá hiện tại, không dùng cho số liệu lịch sử.
+- don_hang.tongtien = tổng sau khuyến mãi (derived); sotiengiam là số tiền giảm thực tế, không luôn bằng phantramgiam*tiền đơn.
+- phieu_nhap.dongianhap lưu giá nhập theo từng phiếu; không có liên kết từ dòng bán sang lô nhập nên không thể xác định chính xác COGS của từng đơn từ schema này.
+- thanh_toan: 1 đơn có nhiều giao dịch; sanphamid chỉ có khi loaigiaodich='Hoàn tiền'. Tỷ lệ hoàn dựa trên loaigiaodich='Hoàn tiền'.
+- Giao đúng hạn: van_chuyen.ngaygiaothucte <= van_chuyen.ngaygiaodukien.
+- Dữ liệu có thể có số điện thoại trùng giữa các khách hàng và đánh giá điểm thấp thiếu bình luận.

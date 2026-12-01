@@ -26,6 +26,7 @@ include = ["src*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
   "db: requires a running PostgreSQL database seeded with VietReport data",
 ]
