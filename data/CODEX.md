@@ -98,12 +98,12 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 - **Mục tiêu:** sinh đoạn mô tả schema đưa vào prompt Text-to-SQL, **chính xác và gọn**.
 - **Kỹ thuật xử lý:**
   - Đọc từ DB: tên bảng/cột/kiểu/khóa ngoại/comment qua `information_schema` + `pg_description`, **không viết tay** để tránh lệch schema.
-  - Render mỗi bảng: cột kèm kiểu, khóa, comment; **luôn in tên định danh trong dấu nháy kép** (`"donHangId"`) và kèm một dòng quy tắc về nháy kép.
+  - Render mỗi bảng: cột kèm kiểu, khóa, comment; dùng **đúng tên vật lý lấy từ DB**. DDL hiện tại không quote camelCase nên PostgreSQL lưu tên chữ thường (`donhangid`); dùng `donhangid` hoặc `"donhangid"`, không đổi thành `"donHangId"`. Chỉ bắt buộc quote nếu tên vật lý thực sự cần phân biệt hoa/thường hoặc là từ khóa.
   - Thêm ví dụ giá trị cho cột phân loại (liệt kê giá trị DISTINCT của các cột enum như `trangThai`) — lấy từ DB và cache lại.
   - Phần "ghi chú nghiệp vụ" cố định (đơn Đã hủy không tính doanh thu, `thanhTien` generated, COGS từ `phieu_nhap`, `Dang xử lý` không dấu…) đặt ở file riêng `configs/business_notes.md` để dễ chỉnh.
   - Hỗ trợ chọn tập bảng liên quan theo câu hỏi (bước đơn giản: truyền danh sách bảng; bước nâng cao: LLM/embedding chọn bảng — chỉ làm nếu context vượt ngưỡng).
 - **File:** `src/agents/schema_context.py`, `configs/business_notes.md`, `tests/test_schema_context.py` (marker `db`).
-- **Tiêu chí hoàn thành:** output chứa đủ 13 bảng, mọi cột camelCase đều có nháy kép, enum value hiển thị đúng; test snapshot đối chiếu với schema thật.
+- **Tiêu chí hoàn thành:** output chứa đủ 13 bảng, định danh khớp tên vật lý trong DB, enum value hiển thị đúng; test snapshot đối chiếu với schema thật.
 
 ## T1.6 — Định dạng bộ câu hỏi, baseline Text-to-SQL, khung eval
 
