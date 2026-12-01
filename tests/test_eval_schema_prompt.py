@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from eval import run_eval
+from src.schemas import QueryResult
 
 
 def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch, tmp_path) -> None:
@@ -32,8 +33,15 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
             observed["allowed_tables"] = allowed_tables
             return cls()
 
+        def execute(self, sql):
+            return QueryResult(
+                rows=[{"orders": 20000, "start_date": "2025-11-13", "end_date": "2026-11-12"}],
+                truncated=False,
+            )
+
     class FakeClient:
         model = "test-model"
+        base_url = "https://example.test"
         last_metadata = None
 
         @classmethod

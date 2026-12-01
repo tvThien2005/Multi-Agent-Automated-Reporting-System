@@ -23,17 +23,6 @@ Message = dict[str, str]
 Transport = Callable[[dict[str, Any]], str]
 
 
-class LLMRequestError(RuntimeError):
-    """Provider failure with status and optional rate-limit wait time."""
-
-    def __init__(
-        self, message: str, *, status_code: int | None = None, retry_after: float | None = None
-    ) -> None:
-        super().__init__(message)
-        self.status_code = status_code
-        self.retry_after = retry_after
-
-
 @dataclass(frozen=True)
 class CompletionMetadata:
     cached: bool
@@ -51,6 +40,60 @@ def _retry_after(headers: Any, body: str) -> float | None:
             pass
     match = re.search(r"Please try again in (\d+(?:\.\d+)?)s", body, re.IGNORECASE)
     return float(match.group(1)) if match else None
+
+
+class LLMRequestError(RuntimeError):
+    """Provider/connection failure, distinct from an incorrect model answer."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int | None = None,
+        retry_after_seconds: float | None = None,
+        retry_after: float | None = None,
+        daily_limit: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after_seconds = (
+            retry_after_seconds if retry_after_seconds is not None else retry_after
+        )
+        self.daily_limit = daily_limit
+
+    @property
+    def retry_after(self) -> float | None:
+        """Compatibility with the original baseline transport API."""
+        return self.retry_after_seconds
+
+
+def rate_limit_details(message: str, headers=None) -> tuple[float | None, bool]:
+    """Read provider cooldown, including Groq's 'try again in 20.4525s'."""
+    daily = bool(re.search(r"tokens per day|requests per day|\bTPD\b|\bRPD\b|daily", message, re.I))
+    delay = None
+    header = headers.get("Retry-After") if headers else None
+    if header:
+        try:
+            delay = max(0.0, float(header))
+        except ValueError:
+            from datetime import datetime, timezone
+            from email.utils import parsedate_to_datetime
+
+            try:
+                delay = max(
+                    0.0,
+                    (parsedate_to_datetime(header) - datetime.now(timezone.utc)).total_seconds(),
+                )
+            except (ValueError, TypeError, OverflowError):
+                pass
+    match = re.search(r"try again in\s+([\d.hms\s]+)", message, re.I)
+    if match:
+        units = {"h": 3600, "m": 60, "s": 1}
+        parts = re.findall(r"(\d+(?:\.\d+)?)\s*([hms])", match[1])
+        if parts:
+            body_delay = sum(float(n) * units[u] for n, u in parts)
+            delay = max(delay or 0, body_delay)
+    return delay, daily
 
 
 class LLMClient:
@@ -79,6 +122,7 @@ class LLMClient:
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
                 "User-Agent": "VietReport/0.1",
+                "Accept": "application/json",
             },
             method="POST",
         )
@@ -86,11 +130,19 @@ class LLMClient:
             with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
                 data = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            body = exc.read().decode("utf-8", errors="replace")
+            body = exc.read(4096).decode("utf-8", errors="replace")
+            try:
+                error = json.loads(body).get("error", {})
+                detail = error.get("message", body) if isinstance(error, dict) else body
+            except (ValueError, AttributeError):
+                detail = body
+            delay, daily = rate_limit_details(str(detail), exc.headers)
+            safe_detail = " ".join(str(detail).replace(self.api_key, "[REDACTED]").split())[:600]
             raise LLMRequestError(
-                f"LLM provider returned HTTP {exc.code}: {body[:500]}",
+                f"LLM provider returned HTTP {exc.code}: {safe_detail}",
                 status_code=exc.code,
-                retry_after=_retry_after(exc.headers, body),
+                retry_after_seconds=delay,
+                daily_limit=daily,
             ) from exc
         return data["choices"][0]["message"]["content"]
 
@@ -105,6 +157,7 @@ class LLMClient:
         json_mode: bool = False,
         response_format: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
+        max_retry_wait_seconds: float = 60.0,
     ) -> tuple[str, CompletionMetadata]:
         payload: dict[str, Any] = {
             "model": self.model,
@@ -134,12 +187,22 @@ class LLMClient:
                 retryable = not isinstance(exc, LLMRequestError) or exc.status_code in {
                     429, 500, 502, 503, 504
                 }
-                if attempt >= retries or not retryable:
+                backoff = (2**attempt) + random.uniform(0, 0.2)
+                wait = (
+                    max(backoff, exc.retry_after_seconds + 1.0)
+                    if isinstance(exc, LLMRequestError) and exc.retry_after_seconds is not None
+                    else backoff
+                )
+                if (
+                    attempt >= retries
+                    or not retryable
+                    or (isinstance(exc, LLMRequestError) and exc.daily_limit)
+                    or wait > max_retry_wait_seconds
+                ):
                     if isinstance(exc, LLMRequestError):
                         raise
-                    raise RuntimeError(f"LLM request failed: {exc}") from exc
-                backoff = (2**attempt) + random.uniform(0, 0.2)
-                wait = max(backoff, exc.retry_after + 1.0) if isinstance(exc, LLMRequestError) and exc.retry_after is not None else backoff
+                    safe_error = str(exc).replace(self.api_key, "[REDACTED]")
+                    raise LLMRequestError(f"LLM request failed: {safe_error}") from exc
                 time.sleep(wait)
         raise AssertionError("unreachable")
 

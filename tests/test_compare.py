@@ -56,3 +56,17 @@ def test_extra_column_projection_must_be_consistent_between_rows() -> None:
         {"first": "wrong", "second": "B", "amount": 20},
     ]
     assert not results_match(gold, model, allow_extra_columns=True)
+
+
+def test_column_permutation_must_be_consistent_for_every_row() -> None:
+    assert results_match([(1, 20), (2, 30)], [(30, 2), (20, 1)], ignore_column_order=True)
+    assert not results_match([(1, 20), (2, 30)], [(20, 1), (2, 30)], ignore_column_order=True)
+
+
+def test_column_permutation_preserves_duplicates_and_row_order() -> None:
+    assert not results_match([(1, 2), (1, 2)], [(2, 1)], ignore_column_order=True)
+    assert not results_match(
+        [(1, 20), (2, 30)], [(30, 2), (20, 1)],
+        order_matters=True, ignore_column_order=True,
+    )
+    assert not results_match([(1, 2)], [(1, 2, 3)], ignore_column_order=True)

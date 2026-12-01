@@ -144,24 +144,31 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 
 ## 5. Đánh giá Text-to-SQL baseline
 
-Điền `BASELINE_API_KEY` trong `.env`. Model và endpoint Groq được quản lý tại `configs/models.yaml`; không lưu API key trong repository.
+Điền `BASELINE_API_KEY` trong `.env`; model và endpoint nằm ở `configs/models.yaml`. Khởi động PostgreSQL và nạp seed trước khi chạy. Hai benchmark được giữ riêng:
 
-Runner gửi `configs/schema_prompt.txt` cho LLM theo mặc định. File này mô tả bảng/cột, quy tắc nghiệp vụ và phạm vi ngày của dữ liệu seed. SQL guard vẫn lấy danh sách bảng từ `db/init/01_schema.sql`. Có thể chọn file khác bằng `--schema` và `--ddl-schema` tương ứng; kết quả JSON ghi lại cả hai đường dẫn.
+| Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM | Checkpoint mặc định |
+| --- | --- | --- | --- | --- |
+| 30 câu | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/schema_prompt.txt` | `eval/results/baseline_v30_dev.json` |
+| 70 câu | `eval/questions.jsonl` | 50 dev, 20 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` | `eval/results/baseline_v70_dev.json` |
 
-Điểm `summary` so các giá trị mà câu hỏi yêu cầu. Trong `eval/questions.jsonl`, `order_matters` chỉ bật khi thứ tự được hỏi; `score_columns` chọn các cột gold bắt buộc; `allow_extra_columns` cho phép tối đa hai cột phụ trong SQL của model. Phép chiếu cột phụ phải giống nhau ở mọi hàng. Kết quả vẫn ghi `strict_summary` và `strict_correct` để so với cách chấm khớp toàn bộ cột/thứ tự trước đây. Vì quy tắc chấm đã đổi, không so trực tiếp điểm `summary` mới với điểm baseline cũ nếu chưa chấm lại cùng SQL.
-
-```powershell
-# Chỉ kiểm tra toàn bộ gold SQL của tập phát triển, không gọi LLM
-python eval/run_eval.py --split dev --preflight-only
-
-# Chạy baseline một lượt gọi LLM cho mỗi câu dev; kết quả JSON nằm ở eval/results/
-python eval/run_eval.py --split dev --config baseline_sql --runs 1
-```
-
-Runner mặc định chờ 30 giây giữa các câu để tránh giới hạn token/phút. Nếu Groq trả 429, nó chờ theo `Retry-After` hoặc thời gian trong thông báo lỗi và thử lại tối đa 3 lần (tổng cộng tối đa 4 request cho một câu). Có thể chỉnh khoảng chờ bằng `--delay-seconds 90`; các lượt request thực tế được ghi ở `request_attempts` trong kết quả.
-
-`eval/questions.jsonl` là tập benchmark chuẩn: 24 câu `dev` và 6 câu `heldout`. Chỉ chạy held-out khi chốt đánh giá cuối:
+`eval/questions-v30.jsonl` là bản câu hỏi thô ban đầu; để đánh giá hãy dùng bản `questions-v30-eval.jsonl` có gold SQL, split và quy tắc chấm. Hai bộ có thể dùng cùng mã Q001–Q030 nhưng câu hỏi hoặc gold SQL khác nhau, nên kết quả của chúng không được trộn.
 
 ```powershell
-python eval/run_eval.py --split heldout --confirm-final
+# Kiểm tra gold SQL; không gọi LLM
+python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --preflight-only
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --preflight-only
+
+# Chạy baseline 30 câu hoặc 70 câu
+python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev
+python eval/run_eval.py --questions eval/questions.jsonl --split dev
+
+# Tiếp tục đúng checkpoint sau khi bị ngắt hoặc hết hạn mức API
+python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --resume eval/results/baseline_v30_dev.json
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_v70_dev.json
 ```
+
+Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
+
+`summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 70 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
+
+Chỉ chạy heldout khi đánh giá cuối; cần `--split heldout --confirm-final` cùng đúng file câu hỏi. Có thể audit gold SQL bộ 70 mà không gọi LLM bằng `python eval/audit_gold.py`. Notebook `notebooks/baseline_eval.ipynb` dùng chung runner, mặc định không gọi API.

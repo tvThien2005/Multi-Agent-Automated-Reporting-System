@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
-from itertools import combinations
+from itertools import combinations, permutations
 from typing import Any, Iterable, Mapping, Sequence
 
 
@@ -58,32 +58,31 @@ def results_match(
             {column: row[column] for column in required}
             for row in expected_source
         ]
-    expected = normalize_rows(
-        expected_source,
-        ignore_column_order=ignore_column_order,
-        decimal_places=decimal_places,
-    )
-    actual = normalize_rows(
-        actual_source,
-        ignore_column_order=ignore_column_order,
-        decimal_places=decimal_places,
-    )
+    expected = normalize_rows(expected_source, decimal_places=decimal_places)
+    actual = normalize_rows(actual_source, decimal_places=decimal_places)
 
     def rows_equal(candidate: list[tuple[Any, ...]]) -> bool:
         return expected == candidate if order_matters else Counter(expected) == Counter(candidate)
 
-    if not allow_extra_columns:
-        return rows_equal(actual)
-    if not expected or not actual:
-        return rows_equal(actual)
+    if len(expected) != len(actual):
+        return False
+    if not expected:
+        return True
     expected_width = len(expected[0])
     actual_width = len(actual[0])
-    if actual_width < expected_width or actual_width > expected_width + 2:
+    max_width = expected_width + 2 if allow_extra_columns else expected_width
+    if actual_width < expected_width or actual_width > max_width:
+        return False
+    if any(len(row) != expected_width for row in expected):
         return False
     if any(len(row) != actual_width for row in actual):
         return False
+    if ignore_column_order and actual_width > 8:
+        raise ValueError("Column-order-independent comparison supports at most 8 columns.")
     for indices in combinations(range(actual_width), expected_width):
-        projected = [tuple(row[index] for index in indices) for row in actual]
-        if rows_equal(projected):
-            return True
+        orders = permutations(indices) if ignore_column_order else (indices,)
+        for order in orders:
+            projected = [tuple(row[index] for index in order) for row in actual]
+            if rows_equal(projected):
+                return True
     return False

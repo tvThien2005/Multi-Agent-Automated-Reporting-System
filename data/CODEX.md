@@ -98,23 +98,23 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 - **Mục tiêu:** sinh đoạn mô tả schema đưa vào prompt Text-to-SQL, **chính xác và gọn**.
 - **Kỹ thuật xử lý:**
   - Đọc từ DB: tên bảng/cột/kiểu/khóa ngoại/comment qua `information_schema` + `pg_description`, **không viết tay** để tránh lệch schema.
-  - Render mỗi bảng: cột kèm kiểu, khóa, comment; **luôn in tên định danh trong dấu nháy kép** (`"donHangId"`) và kèm một dòng quy tắc về nháy kép.
+  - Render mỗi bảng: cột kèm kiểu, khóa, comment; dùng **đúng tên vật lý lấy từ DB**. DDL hiện tại không quote camelCase nên PostgreSQL lưu tên chữ thường (`donhangid`); dùng `donhangid` hoặc `"donhangid"`, không đổi thành `"donHangId"`. Chỉ bắt buộc quote nếu tên vật lý thực sự cần phân biệt hoa/thường hoặc là từ khóa.
   - Thêm ví dụ giá trị cho cột phân loại (liệt kê giá trị DISTINCT của các cột enum như `trangThai`) — lấy từ DB và cache lại.
   - Phần "ghi chú nghiệp vụ" cố định (đơn Đã hủy không tính doanh thu, `thanhTien` generated, COGS từ `phieu_nhap`, `Dang xử lý` không dấu…) đặt ở file riêng `configs/business_notes.md` để dễ chỉnh.
   - Hỗ trợ chọn tập bảng liên quan theo câu hỏi (bước đơn giản: truyền danh sách bảng; bước nâng cao: LLM/embedding chọn bảng — chỉ làm nếu context vượt ngưỡng).
 - **File:** `src/agents/schema_context.py`, `configs/business_notes.md`, `tests/test_schema_context.py` (marker `db`).
-- **Tiêu chí hoàn thành:** output chứa đủ 13 bảng, mọi cột camelCase đều có nháy kép, enum value hiển thị đúng; test snapshot đối chiếu với schema thật.
+- **Tiêu chí hoàn thành:** output chứa đủ 13 bảng, định danh khớp tên vật lý trong DB, enum value hiển thị đúng; test snapshot đối chiếu với schema thật.
 
 ## T1.6 — Định dạng bộ câu hỏi, baseline Text-to-SQL, khung eval
 
-- **Mục tiêu:** chốt `questions.jsonl`, có baseline một-lần-gọi và `run_eval.py` đo execution accuracy lần đầu.
+- **Mục tiêu:** chốt bộ 30 câu `questions-v30-eval.jsonl`, có baseline một-lần-gọi và `run_eval.py` đo execution accuracy lần đầu. Bộ 70 câu của giai đoạn 2 nằm riêng ở `questions.jsonl`.
 - **Kỹ thuật xử lý:**
   - Định dạng mỗi dòng: `id`, `question_vi`, `difficulty` (`easy|medium|hard|unanswerable`), `gold_sql` (null nếu không trả lời được), `split` (`dev|heldout`), `tags`, `order_matters` (bool).
   - **Baseline**: một lần gọi LLM (schema context + câu hỏi → SQL), chưa tự sửa lỗi; qua guard + executor.
   - **Comparator** (`src/eval/compare.py`): chạy gold SQL và SQL của agent, chuẩn hóa (Decimal→float làm tròn 4 chữ số, ngày→chuỗi ISO, NULL giữ nguyên), so sánh **multiset các dòng**; nếu `order_matters=false` thì bỏ qua thứ tự dòng; tùy chọn bỏ qua thứ tự cột. Câu `unanswerable` đúng khi agent trả về từ chối có cấu trúc.
   - `run_eval.py`: tham số `--split`, `--config`, `--runs`; **mặc định chỉ chạy `dev`**, chạy `heldout` cần `--split heldout --confirm-final`. Ghi kết quả JSON (config, seed, thời điểm, từng câu đúng/sai + lỗi) vào `eval/results/`.
   - Viết 30 câu đầu kèm gold SQL **do người dùng cung cấp hoặc duyệt**; Codex chỉ dựng khung và có thể đề xuất, không tự coi đề xuất là chuẩn.
-- **File:** `eval/questions.jsonl`, `eval/run_eval.py`, `src/eval/compare.py`, `src/agents/baseline_sql.py`, `tests/test_compare.py`.
+- **File:** `eval/questions-v30-eval.jsonl`, `eval/run_eval.py`, `src/eval/compare.py`, `src/agents/baseline_sql.py`, `tests/test_compare.py`.
 - **Tiêu chí hoàn thành:** test comparator (thứ tự dòng, làm tròn số, NULL, Decimal), `run_eval.py --split dev` chạy hết và in bảng accuracy theo mức độ; chạy `heldout` không có cờ xác nhận → bị từ chối.
 
 **Mốc cuối giai đoạn 1:** DB một lệnh, guard + executor có test, có số đo baseline đầu tiên.

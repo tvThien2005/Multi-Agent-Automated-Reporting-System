@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "questions-v30.jsonl"
-OUTPUT = ROOT / "questions.jsonl"
+OUTPUT = ROOT / "questions-v30-eval.jsonl"
 
 # Chosen before tuning the baseline. Do not change after baseline prompt/model work starts.
 HELDOUT_IDS = {"Q009", "Q015", "Q020", "Q024", "Q027", "Q029"}
@@ -51,6 +51,23 @@ ORDER_MATTERS = {
     "Q020", "Q021", "Q022", "Q024", "Q026", "Q027",
 }
 
+# Scoring changes agreed after the first v30 baseline. Keep these in the
+# generator so rebuilding v30 cannot overwrite the independent v70 benchmark.
+SCORING_OVERRIDES = {
+    "Q011": {"allow_extra_columns": True},
+    "Q013": {"order_matters": False, "allow_extra_columns": True, "legacy_order_matters": True},
+    "Q014": {"order_matters": False, "legacy_order_matters": True},
+    "Q016": {"order_matters": False, "legacy_order_matters": True},
+    "Q018": {"score_columns": ["makhuyenmai", "tongsotiengiam"]},
+    "Q019": {
+        "order_matters": False,
+        "score_columns": ["phuongthuc", "tongtienthanhtoanthanhcong"],
+        "legacy_order_matters": True,
+    },
+    "Q021": {"order_matters": False, "legacy_order_matters": True},
+    "Q026": {"order_matters": False, "legacy_order_matters": True},
+}
+
 
 def main() -> None:
     records = []
@@ -64,7 +81,10 @@ def main() -> None:
         record["split"] = "heldout" if question_id in HELDOUT_IDS else "dev"
         record["tags"] = list(METADATA[question_id])
         record["order_matters"] = question_id in ORDER_MATTERS
+        record.update(SCORING_OVERRIDES.get(question_id, {}))
         records.append(record)
+    if len(records) != 30 or len({record["id"] for record in records}) != 30:
+        raise ValueError("Expected exactly 30 unique v30 questions.")
     OUTPUT.write_text(
         "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records),
         encoding="utf-8",

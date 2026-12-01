@@ -3,11 +3,13 @@ from pathlib import Path
 
 import pytest
 
+from eval import prepare_questions
 from eval.run_eval import REQUIRED_FIELDS, ensure_split_is_allowed, evaluate_question, load_questions
 from src.schemas import QueryResult
 
 
-QUESTIONS = Path("eval/questions.jsonl")
+QUESTIONS = Path("eval/questions-v30-eval.jsonl")
+QUESTIONS_70 = Path("eval/questions.jsonl")
 
 
 def test_question_file_is_complete_and_split_before_eval() -> None:
@@ -33,6 +35,23 @@ def test_loader_only_returns_requested_split() -> None:
     assert len(heldout) == 6
     assert all(question["split"] == "dev" for question in dev)
     assert all(question["split"] == "heldout" for question in heldout)
+
+
+def test_v70_has_independent_dev_and_heldout_splits() -> None:
+    dev = load_questions(QUESTIONS_70, "dev")
+    heldout = load_questions(QUESTIONS_70, "heldout")
+    assert len(dev) == 50
+    assert len(heldout) == 20
+    assert all(question["benchmark_version"] == "2.0" for question in dev + heldout)
+
+
+def test_regenerating_v30_keeps_its_scoring_rules_and_v70_separate(monkeypatch, tmp_path) -> None:
+    output = tmp_path / "questions-v30-eval.jsonl"
+    monkeypatch.setattr(prepare_questions, "OUTPUT", output)
+    prepare_questions.main()
+    generated = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    checked_in = [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines()]
+    assert generated == checked_in
 
 
 def test_medium_scoring_contract_matches_question_wording() -> None:
