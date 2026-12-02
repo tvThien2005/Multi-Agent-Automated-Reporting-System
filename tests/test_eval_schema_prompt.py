@@ -1,8 +1,10 @@
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 from eval import run_eval
+from src.agents.baseline_sql import read_schema_context
 from src.schemas import QueryResult
 
 
@@ -62,13 +64,18 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
     )
 
     assert run_eval.main() == 0
-    assert observed["schema_context"] == Path("configs/schema_prompt.txt").read_text(encoding="utf-8")
+    assert observed["schema_context"] == read_schema_context(
+        Path("configs/prompts/schema_prompt.yaml")
+    )
     assert "13/11/2025 đến 12/11/2026" in observed["schema_context"]
     assert "lượt truy cập website" in observed["schema_context"]
     assert "ROI khuyến mãi" in observed["schema_context"]
     assert len(observed["allowed_tables"]) == 13
     assert "don_hang" in observed["allowed_tables"]
     result = json.loads(output.read_text(encoding="utf-8"))
-    assert Path(result["schema_prompt_file"]) == Path("configs/schema_prompt.txt")
+    assert Path(result["schema_prompt_file"]) == Path("configs/prompts/schema_prompt.yaml")
+    assert result["schema_sha256"] == hashlib.sha256(
+        observed["schema_context"].encode("utf-8")
+    ).hexdigest()
     assert Path(result["ddl_schema_file"]) == Path("db/init/01_schema.sql")
     assert result["summary"]["overall"]["correct"] == 1

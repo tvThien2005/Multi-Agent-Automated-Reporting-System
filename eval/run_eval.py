@@ -424,12 +424,13 @@ def main() -> int:
 
     is_v70 = all(q.get("benchmark_version") == "2.0" for q in questions)
     schema_path = args.schema or Path(
-        "db/init/01_schema.sql" if is_v70 else "configs/schema_prompt.txt"
+        "db/init/01_schema.sql" if is_v70 else "configs/prompts/schema_prompt.yaml"
     )
     notes_path = args.business_notes or (
         Path("configs/business_notes.md") if is_v70 else None
     )
-    schema_context = read_schema_context(schema_path)
+    schema_source = read_schema_context(schema_path)
+    schema_context = schema_source
     if notes_path is not None:
         schema_context += "\nBusiness notes:\n" + notes_path.read_text(encoding="utf-8")
     ddl_schema = read_schema_context(args.ddl_schema)
@@ -481,7 +482,11 @@ def main() -> int:
         "questions_file": str(args.questions),
         "questions_sha256": questions_hash,
         "schema_prompt_file": str(schema_path),
-        "schema_sha256": hashlib.sha256(schema_path.read_bytes()).hexdigest(),
+        "schema_sha256": hashlib.sha256(
+            schema_source.encode("utf-8")
+            if schema_path.suffix in {".yaml", ".yml"}
+            else schema_path.read_bytes()
+        ).hexdigest(),
         "business_notes_file": str(notes_path) if notes_path else None,
         "business_notes_sha256": (
             hashlib.sha256(notes_path.read_bytes()).hexdigest() if notes_path else None

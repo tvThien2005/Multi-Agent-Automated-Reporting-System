@@ -45,7 +45,7 @@ def test_v30_and_v70_profiles_and_resume_are_isolated(monkeypatch, tmp_path) -> 
     monkeypatch.setattr(run_eval, "ReadOnlyExecutor", FakeExecutor)
     monkeypatch.setattr(run_eval, "OpenAICompatibleClient", FakeClient)
     for name, expected_schema in (
-        ("questions-v30-eval.jsonl", "configs/schema_prompt.txt"),
+        ("questions-v30-eval.jsonl", "configs/prompts/schema_prompt.yaml"),
         ("questions.jsonl", "db/init/01_schema.sql"),
     ):
         output = tmp_path / f"{name}.result.json"
@@ -71,18 +71,21 @@ def test_v30_and_v70_profiles_and_resume_are_isolated(monkeypatch, tmp_path) -> 
     assert "CREATE TABLE khu_vuc" in prompts[1]
 
 
-def test_checkpoint_rejects_other_benchmark(tmp_path) -> None:
+def test_checkpoint_accepts_prompt_migration_but_rejects_other_benchmark(tmp_path) -> None:
     questions_30 = run_eval.load_questions(Path("eval/questions-v30-eval.jsonl"), "dev")
     checkpoint = tmp_path / "checkpoint.json"
     metadata = {
         "model": "m", "base_url": "u", "split": "dev", "runs": 1,
         "question_limit": None, "questions_sha256": "hash-30",
         "schema_sha256": "schema", "business_notes_sha256": None,
+        "schema_prompt_file": "configs/schema_prompt.txt",
         "ddl_schema_sha256": "ddl", "schema_context_sha256": "context",
         "prompt_sha256": "prompt", "completion_settings": {},
         "scoring_version": "question_aligned_v2", "seed_profile": {"orders": 1},
     }
     run_eval.save_checkpoint(checkpoint, metadata, [], questions_30)
+    converted = {**metadata, "schema_prompt_file": "configs/prompts/schema_prompt.yaml"}
+    assert run_eval.load_checkpoint(checkpoint, converted, questions_30) == []
     with pytest.raises(ValueError, match="questions_sha256"):
         run_eval.load_checkpoint(
             checkpoint, {**metadata, "questions_sha256": "hash-70"},

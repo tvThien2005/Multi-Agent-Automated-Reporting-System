@@ -1,0 +1,25 @@
+id: weekly_revenue
+title_vi: Doanh thu theo tuần so với tuần trước
+description_vi: So sánh tuần đến ngày tham chiếu với cùng số ngày và cùng thứ của tuần trước.
+sections:
+  - id: scope
+    title_vi: Phạm vi và cách tính
+    required: true
+    analysis_types: [date_range, metric_definition]
+    sample_questions:
+      - Hai khoảng từ thứ Hai đến cùng thứ nào được chọn theo ngày tham chiếu?
+      - Có bao nhiêu đơn không bị hủy trong mỗi tuần?
+  - id: revenue_comparison
+    title_vi: Doanh thu và thay đổi so với tuần trước
+    required: true
+    analysis_types: [period_comparison, percentage_change]
+    sample_questions:
+      - Tổng tongtien của đơn không bị hủy theo ngaydat trong từng tuần là bao nhiêu?
+      - Doanh thu tuần báo cáo tăng hoặc giảm bao nhiêu phần trăm so với tuần trước, nếu mẫu số khác 0?
+  - id: order_value
+    title_vi: Số đơn và giá trị đơn trung bình
+    required: true
+    analysis_types: [order_count, average_order_value]
+    sample_questions:
+      - Số đơn không bị hủy và AOV của mỗi tuần là bao nhiêu?
+      - AOV thay đổi thế nào giữa hai tuần khi cả hai kỳ có đơn?
