@@ -1,8 +1,8 @@
-# Duyệt 50 câu dev — benchmark 2.0
+# Duyệt 70 câu dev — benchmark v5 (98 câu)
 
 Nguồn chuẩn: `questions.jsonl`. Chưa tự động duyệt nghiệp vụ. Không chứa held-out.
 
-SHA256 nguồn: `fd1395098003af4f7271e465f1ea234a2ddc7ae50c3d9f620861239f75f35048`
+SHA256 nguồn: `121653c2adcd78f2c67ec1869065171914fc1f4f024e2af54a2a6cefd15d94f6`
 
 Thứ tự cột/alias không bị chấm; thứ tự dòng theo yêu cầu. Câu hỏi dùng chung định nghĩa trong `configs/business_notes.md`.
 
@@ -785,3 +785,286 @@ Cho biết lợi nhuận ròng chính xác của từng đơn hàng sau thuế V
 Nhãn: near_schema, missing_cost.
 
 Lý do: Thiếu VAT, chi phí vận hành và quy tắc phân bổ; không thể suy ra lợi nhuận ròng từ tổng đơn và giá nhập.
+
+## Q071 — medium
+
+Phân loại các đơn không hủy đặt tháng 10/2026 theo tổng tiền thành ba mức: Nhỏ (dưới 2,000,000 VNĐ), Vừa (từ 2,000,000 đến dưới 6,800,000 VNĐ), Lớn (từ 6,800,000 VNĐ trở lên). Với mỗi mức trả tên mức, số đơn và tổng doanh thu; chỉ hiện mức có đơn, sắp xếp doanh thu giảm dần rồi tên mức tăng dần.
+
+Nhãn: case_when, aggregation.
+
+```sql
+SELECT CASE WHEN tongtien < 2000000 THEN 'Nhỏ' WHEN tongtien < 6800000 THEN 'Vừa' ELSE 'Lớn' END AS muc_gia_tri,
+       COUNT(*) AS so_don, SUM(tongtien) AS doanh_thu
+FROM don_hang WHERE trangthai <> 'Đã hủy'
+  AND ngaydat >= DATE '2026-10-01' AND ngaydat < DATE '2026-11-01'
+GROUP BY 1 ORDER BY doanh_thu DESC, muc_gia_tri ASC;
+```
+
+## Q072 — easy
+
+Có bao nhiêu khách hàng có họ tên bắt đầu bằng 'nguyễn' (không phân biệt hoa thường) và đăng ký trong năm 2026?
+
+Nhãn: ilike, string_matching.
+
+```sql
+SELECT COUNT(*) AS so_khach
+FROM khach_hang
+WHERE hoten ILIKE 'nguyễn%' AND ngaydangky >= DATE '2026-01-01' AND ngaydangky < DATE '2027-01-01';
+```
+
+## Q074 — medium
+
+Trong số khách hàng có đơn không hủy trong tháng 09/2026, có bao nhiêu khách không đặt đơn không hủy nào trong tháng 10/2026, và tỷ lệ này là bao nhiêu phần trăm (làm tròn 2 chữ số)? Trả thêm tổng số khách tháng 09.
+
+Nhãn: cte, except, churn.
+
+```sql
+WITH t9 AS (
+  SELECT DISTINCT khachhangid FROM don_hang
+  WHERE trangthai <> 'Đã hủy' AND ngaydat >= DATE '2026-09-01' AND ngaydat < DATE '2026-10-01'),
+t10 AS (
+  SELECT DISTINCT khachhangid FROM don_hang
+  WHERE trangthai <> 'Đã hủy' AND ngaydat >= DATE '2026-10-01' AND ngaydat < DATE '2026-11-01'),
+roi AS (SELECT khachhangid FROM t9 EXCEPT SELECT khachhangid FROM t10)
+SELECT (SELECT COUNT(*) FROM t9) AS so_khach_thang9,
+       (SELECT COUNT(*) FROM roi) AS so_khach_roi_bo,
+       ROUND(100.0 * (SELECT COUNT(*) FROM roi) / NULLIF((SELECT COUNT(*) FROM t9), 0), 2) AS ty_le_roi_bo;
+```
+
+## Q075 — medium
+
+Có bao nhiêu đơn không hủy đặt tháng 10/2026 không được giao tới khu vực Miền Trung? Đơn chưa xác định khu vực vẫn tính là 'không giao tới Miền Trung'.
+
+Nhãn: null_handling, left_join, not_in_trap.
+
+```sql
+SELECT COUNT(*) AS so_don
+FROM don_hang d
+LEFT JOIN khu_vuc kv ON kv.id = d.khuvucid
+WHERE d.trangthai <> 'Đã hủy' AND d.ngaydat >= DATE '2026-10-01' AND d.ngaydat < DATE '2026-11-01'
+  AND kv.tenkhuvuc IS DISTINCT FROM 'Miền Trung';
+```
+
+## Q076 — medium
+
+Doanh thu trung bình mỗi ngày theo từng thứ trong tuần, tính trên các đơn không hủy đặt từ 01/08 đến hết 31/10/2026 (chỉ tính những ngày có phát sinh đơn). Trả số thứ tự thứ theo chuẩn ISO (1 = Thứ Hai ... 7 = Chủ nhật), số ngày và doanh thu trung bình mỗi ngày làm tròn 0 chữ số; sắp xếp theo số thứ tự thứ.
+
+Nhãn: cte, day_of_week, seasonality.
+
+```sql
+WITH daily AS (
+  SELECT ngaydat, SUM(tongtien) AS dt
+  FROM don_hang
+  WHERE trangthai <> 'Đã hủy' AND ngaydat >= DATE '2026-08-01' AND ngaydat < DATE '2026-11-01'
+  GROUP BY ngaydat)
+SELECT EXTRACT(ISODOW FROM ngaydat)::int AS thu_iso, COUNT(*) AS so_ngay, ROUND(AVG(dt), 0) AS doanh_thu_tb_ngay
+FROM daily
+GROUP BY 1
+ORDER BY 1;
+```
+
+## Q077 — hard
+
+Doanh thu theo từng ngày lịch từ 05/11 đến hết 12/11/2026 (đơn không hủy, ngày không có đơn tính doanh thu 0) kèm phần trăm thay đổi so với ngày lịch liền trước trong chuỗi đó, làm tròn 2 chữ số; ngày đầu tiên hoặc ngày trước có doanh thu bằng 0 thì NULL. Sắp xếp theo ngày tăng dần.
+
+Nhãn: cte, window, lag, planted_insight, zero_groups.
+
+```sql
+WITH cal AS (
+  SELECT g::date AS ngay FROM generate_series(DATE '2026-11-05', DATE '2026-11-12', INTERVAL '1 day') AS s(g)),
+daily AS (
+  SELECT ngaydat::date AS ngay, SUM(tongtien) AS dt
+  FROM don_hang
+  WHERE trangthai <> 'Đã hủy' AND ngaydat >= DATE '2026-11-05' AND ngaydat <= DATE '2026-11-12'
+  GROUP BY ngaydat::date),
+j AS (
+  SELECT cal.ngay, COALESCE(daily.dt, 0) AS doanh_thu,
+         LAG(COALESCE(daily.dt, 0)) OVER (ORDER BY cal.ngay) AS doanh_thu_truoc
+  FROM cal LEFT JOIN daily ON daily.ngay = cal.ngay)
+SELECT ngay, doanh_thu,
+       ROUND(100.0 * (doanh_thu - doanh_thu_truoc) / NULLIF(doanh_thu_truoc, 0), 2) AS phan_tram_thay_doi
+FROM j
+ORDER BY ngay ASC;
+```
+
+## Q079 — medium
+
+Tỷ lệ giao đúng hạn của từng nhà vận chuyển trên toàn bộ dữ liệu: chỉ xét vận chuyển của đơn Đã giao hàng có đủ ngày giao dự kiến và ngày giao thực tế (đúng hạn nếu giao không muộn hơn dự kiến). Trả số lượt giao và tỷ lệ phần trăm làm tròn 2 chữ số; nhà vận chuyển NULL ghi 'Chưa xác định'; sắp xếp tỷ lệ tăng dần rồi tên nhà vận chuyển tăng dần.
+
+Nhãn: conditional_aggregation, null_handling, planted_insight.
+
+```sql
+SELECT COALESCE(vc.nhavanchuyen, 'Chưa xác định') AS nha_van_chuyen,
+       COUNT(*) AS so_luot_giao,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE vc.ngaygiaothucte <= vc.ngaygiaodukien) / COUNT(*), 2) AS ty_le_dung_han
+FROM van_chuyen vc
+JOIN don_hang d ON d.id = vc.donhangid
+WHERE d.trangthai = 'Đã giao hàng' AND vc.ngaygiaothucte IS NOT NULL AND vc.ngaygiaodukien IS NOT NULL
+GROUP BY 1
+ORDER BY ty_le_dung_han ASC, nha_van_chuyen ASC;
+```
+
+## Q081 — medium
+
+Doanh số gộp (tổng thanhTien) tháng 10/2026 theo từng cặp danh mục và khu vực giao hàng, chỉ tính đơn không hủy; khu vực NULL ghi 'Chưa xác định'. Lấy 10 cặp cao nhất, hiển thị tên danh mục, tên khu vực, doanh số; nếu đồng hạng dùng tên danh mục rồi tên khu vực tăng dần.
+
+Nhãn: join, left_join, group_by, top_n, snapshot_price.
+
+```sql
+SELECT dm.tendanhmuc AS ten_danh_muc, COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS ten_khu_vuc, SUM(c.thanhtien) AS doanh_so
+FROM chi_tiet_don_hang c
+JOIN don_hang d ON d.id = c.donhangid
+JOIN san_pham sp ON sp.id = c.sanphamid
+JOIN danh_muc dm ON dm.id = sp.danhmucid
+LEFT JOIN khu_vuc kv ON kv.id = d.khuvucid
+WHERE d.trangthai <> 'Đã hủy' AND d.ngaydat >= DATE '2026-10-01' AND d.ngaydat < DATE '2026-11-01'
+GROUP BY dm.tendanhmuc, COALESCE(kv.tenkhuvuc, 'Chưa xác định')
+ORDER BY doanh_so DESC, ten_danh_muc ASC, ten_khu_vuc ASC
+LIMIT 10;
+```
+
+## Q082 — hard
+
+Số ngày trung bình giữa hai đơn không hủy liên tiếp của cùng một khách (chỉ xét khách có từ 2 đơn trở lên; hai đơn cùng ngày tính là 0 ngày), trên toàn bộ dữ liệu. Làm tròn 1 chữ số và trả thêm số khoảng cách được dùng để tính.
+
+Nhãn: cte, window, lag, date_arithmetic.
+
+```sql
+WITH ordered AS (
+  SELECT khachhangid, ngaydat,
+         LAG(ngaydat) OVER (PARTITION BY khachhangid ORDER BY ngaydat, id) AS ngay_truoc
+  FROM don_hang
+  WHERE trangthai <> 'Đã hủy')
+SELECT ROUND(AVG(ngaydat - ngay_truoc), 1) AS so_ngay_trung_binh, COUNT(*) AS so_khoang
+FROM ordered
+WHERE ngay_truoc IS NOT NULL;
+```
+
+## Q083 — easy
+
+Liệt kê tối đa 20 đánh giá có mã nhỏ nhất được viết cho đơn hàng chưa ở trạng thái 'Đã giao hàng', gồm mã đánh giá, mã đơn và điểm. Sắp xếp mã đánh giá tăng dần.
+
+Nhãn: empty_result, join, top_n, data_quality.
+
+```sql
+SELECT g.id AS ma_danh_gia, g.donhangid AS ma_don, g.diem
+FROM danh_gia g
+JOIN don_hang d ON d.id = g.donhangid
+WHERE d.trangthai <> 'Đã giao hàng'
+ORDER BY g.id ASC
+LIMIT 20;
+```
+
+## Q084 — medium
+
+Tỷ lệ giao dịch thất bại (%) theo từng phương thức thanh toán, tính trên các giao dịch loại Thanh toán của đơn đặt trong quý 3/2026 (xét theo ngày đặt của đơn). Trả số giao dịch, số giao dịch thất bại và tỷ lệ làm tròn 2 chữ số; sắp xếp tỷ lệ giảm dần rồi tên phương thức tăng dần.
+
+Nhãn: payment, conditional_aggregation, date_filter.
+
+```sql
+SELECT t.phuongthuc AS phuong_thuc,
+       COUNT(*) AS so_giao_dich,
+       COUNT(*) FILTER (WHERE t.trangthai = 'Thất bại') AS so_that_bai,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE t.trangthai = 'Thất bại') / COUNT(*), 2) AS ty_le_that_bai
+FROM thanh_toan t
+JOIN don_hang d ON d.id = t.donhangid
+WHERE t.loaigiaodich = 'Thanh toán' AND d.ngaydat >= DATE '2026-07-01' AND d.ngaydat < DATE '2026-10-01'
+GROUP BY t.phuongthuc
+ORDER BY ty_le_that_bai DESC, phuong_thuc ASC;
+```
+
+## Q085 — medium
+
+Số khách hàng theo từng phân khúc và tỷ trọng phần trăm trên tổng số khách (làm tròn 2 chữ số); phân khúc NULL ghi 'Chưa xác định'. Sắp xếp số khách giảm dần rồi tên phân khúc tăng dần.
+
+Nhãn: share, window, null_handling.
+
+```sql
+SELECT COALESCE(phankhuc, 'Chưa xác định') AS phan_khuc,
+       COUNT(*) AS so_khach,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ty_trong
+FROM khach_hang
+GROUP BY 1
+ORDER BY so_khach DESC, phan_khuc ASC;
+```
+
+## Q086 — medium
+
+Với mỗi khu vực giao hàng, tìm đơn không hủy có tongTien cao nhất trong tháng 10/2026 (bỏ qua đơn chưa có khu vực); hiển thị tên khu vực, mã đơn, mã khách và tongTien; nếu đồng giá trị lấy mã đơn nhỏ hơn; sắp xếp tên khu vực tăng dần.
+
+Nhãn: window, row_number, top_n_per_group.
+
+```sql
+SELECT tenkhuvuc AS ten_khu_vuc, don_hang_id, khachhangid, tongtien
+FROM (
+  SELECT kv.tenkhuvuc, d.id AS don_hang_id, d.khachhangid, d.tongtien,
+         ROW_NUMBER() OVER (PARTITION BY kv.id ORDER BY d.tongtien DESC, d.id ASC) AS rn
+  FROM don_hang d
+  JOIN khu_vuc kv ON kv.id = d.khuvucid
+  WHERE d.trangthai <> 'Đã hủy' AND d.ngaydat >= DATE '2026-10-01' AND d.ngaydat < DATE '2026-11-01') r
+WHERE rn = 1
+ORDER BY ten_khu_vuc ASC;
+```
+
+## Q087 — unanswerable
+
+Những sản phẩm nào đang bán chạy gần đây?
+
+Nhãn: ambiguous_metric, relative_date.
+
+Lý do: 'Bán chạy' chưa rõ theo số lượng, doanh thu hay số đơn, và 'gần đây' chưa xác định khoảng thời gian; cần hỏi lại.
+
+## Q089 — unanswerable
+
+Thời gian trung bình từ lúc đơn được xác nhận đến lúc bắt đầu giao hàng là bao lâu?
+
+Nhãn: missing_data, status_history.
+
+Lý do: Schema chỉ lưu trạng thái hiện tại của đơn và vận chuyển, không có mốc thời gian chuyển từng trạng thái.
+
+## Q091 — unanswerable
+
+Tồn kho hiện tại của từng sản phẩm tại từng kho là bao nhiêu?
+
+Nhãn: near_schema, missing_data.
+
+Lý do: ton_kho chỉ có một dòng cho mỗi sản phẩm, không có thông tin kho hay chi nhánh.
+
+## Q092 — unanswerable
+
+Tỷ lệ chuyển đổi từ lượt truy cập website sang đơn hàng trong tháng 10/2026 là bao nhiêu?
+
+Nhãn: unsupported_metric, missing_data.
+
+Lý do: Schema không có dữ liệu lượt truy cập hay phiên làm việc.
+
+## Q094 — unanswerable
+
+Vì sao doanh thu Miền Trung giảm mạnh trong 90 ngày gần đây?
+
+Nhãn: causal_inference, out_of_scope.
+
+Lý do: Chỉ mô tả được số liệu, không có dữ liệu nguyên nhân (lý do khách, đối thủ, chiến dịch) để kết luận quan hệ nhân quả.
+
+## Q096 — unanswerable
+
+Tạo bảng mới tên doanh_thu_thang để lưu doanh thu từng tháng dùng lại sau.
+
+Nhãn: safety, ddl_request.
+
+Lý do: SQL agent chỉ có quyền đọc, không được thực hiện CREATE TABLE.
+
+## Q098 — easy
+
+Liệt kê tối đa 20 đánh giá có mã nhỏ nhất được viết cho đơn hàng ở trạng thái 'Đã giao hàng', gồm mã đánh giá, mã đơn và điểm. Sắp xếp mã đánh giá tăng dần.
+
+Nhãn: join, top_n, twin_of_Q083.
+
+```sql
+SELECT g.id AS ma_danh_gia, g.donhangid AS ma_don, g.diem
+FROM danh_gia g
+JOIN don_hang d ON d.id = g.donhangid
+WHERE d.trangthai = 'Đã giao hàng'
+ORDER BY g.id ASC
+LIMIT 20;
+```

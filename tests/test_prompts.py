@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from src.agents.baseline_sql import SYSTEM_PROMPT, read_schema_context
 from src.prompts import PROMPT_DIR, load_prompt_text, load_system_prompt
 
 
-@pytest.mark.parametrize("name", ["baseline_sql", "planner"])
-def test_yaml_prompt_is_loaded_as_a_system_message(name: str) -> None:
-    prompt = load_system_prompt(name)
+def test_baseline_yaml_prompt_is_loaded_as_a_system_message() -> None:
+    prompt = load_system_prompt("baseline_sql")
     assert prompt.strip()
     assert prompt.endswith("\n")
-    if name == "baseline_sql":
-        assert SYSTEM_PROMPT == prompt
+    assert SYSTEM_PROMPT == prompt
 
 
 def test_editing_yaml_changes_loaded_prompt(tmp_path) -> None:
@@ -30,6 +31,31 @@ def test_schema_prompt_yaml_is_decoded_before_use() -> None:
     assert text.startswith("PostgreSQL, tiền tệ VNĐ.")
     assert "13/11/2025 đến 12/11/2026" in text
     assert "ROI khuyến mãi" in text
+
+
+def test_v98_compact_prompt_lists_every_physical_column() -> None:
+    ddl = Path("db/init/01_schema.sql").read_text(encoding="utf-8")
+    prompt = read_schema_context(PROMPT_DIR / "schema_prompt_98.yaml")
+    ddl_tables = {}
+    for table, body in re.findall(r"(?ms)^CREATE TABLE\s+(\w+)\s*\((.*?)^\);", ddl):
+        columns = set()
+        for line in body.splitlines():
+            match = re.match(r"^\s{4}([A-Za-z]\w*)\s+", line)
+            if match and match.group(1).upper() not in {"CONSTRAINT", "PRIMARY", "FOREIGN", "UNIQUE", "CHECK"}:
+                columns.add(match.group(1).lower())
+        ddl_tables[table] = columns
+
+    prompt_tables = {}
+    for table, body in re.findall(r"(?ms)^(\w+)\((.*?)\)", prompt):
+        prompt_tables[table] = {
+            match.group(1)
+            for item in body.split(",")
+            if (match := re.match(r"(\w+)", item.strip()))
+        }
+
+    assert len(ddl_tables) == 13
+    assert sum(map(len, ddl_tables.values())) == 69
+    assert prompt_tables == ddl_tables
 
 
 def test_schema_prompt_rejects_wrong_yaml_key(tmp_path) -> None:

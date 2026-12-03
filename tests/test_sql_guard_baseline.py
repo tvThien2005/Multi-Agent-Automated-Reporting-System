@@ -49,6 +49,7 @@ def test_blocks_write_and_dangerous_function(sql: str) -> None:
         "SELECT * FROM don_hang WHERE id IN (SELECT id FROM don_hang)",
         "SELECT CASE WHEN id > 0 THEN id END FROM don_hang",
         "SELECT DISTINCT trangthai FROM don_hang",
+        "SELECT g FROM generate_series(DATE '2026-01-01', DATE '2026-01-02', INTERVAL '1 day') AS s(g)",
     ],
 )
 def test_allows_readonly_postgres_queries(sql: str) -> None:

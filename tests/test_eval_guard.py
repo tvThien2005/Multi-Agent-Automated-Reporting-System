@@ -40,8 +40,8 @@ def test_loader_only_returns_requested_split() -> None:
 def test_v70_has_independent_dev_and_heldout_splits() -> None:
     dev = load_questions(QUESTIONS_70, "dev")
     heldout = load_questions(QUESTIONS_70, "heldout")
-    assert len(dev) == 50
-    assert len(heldout) == 20
+    assert len(dev) == 70
+    assert len(heldout) == 28
     assert all(question["benchmark_version"] == "2.0" for question in dev + heldout)
 
 

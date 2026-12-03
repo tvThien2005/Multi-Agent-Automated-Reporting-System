@@ -148,8 +148,8 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 
 | Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM | Checkpoint mặc định |
 | --- | --- | --- | --- | --- |
-| 30 câu | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/schema_prompt.txt` | `eval/results/baseline_v30_dev.json` |
-| 70 câu | `eval/questions.jsonl` | 50 dev, 20 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` | `eval/results/baseline_v70_dev.json` |
+| 30 câu lịch sử | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/prompts/schema_prompt.yaml` | `eval/results/baseline_v30_dev.json` |
+| 98 câu v5 | `eval/questions.jsonl` | 70 dev, 28 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` | `eval/results/baseline_v98_dev.json` |
 
 `eval/questions-v30.jsonl` là bản câu hỏi thô ban đầu; để đánh giá hãy dùng bản `questions-v30-eval.jsonl` có gold SQL, split và quy tắc chấm. Hai bộ có thể dùng cùng mã Q001–Q030 nhưng câu hỏi hoặc gold SQL khác nhau, nên kết quả của chúng không được trộn.
 
@@ -158,17 +158,17 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --preflight-only
 python eval/run_eval.py --questions eval/questions.jsonl --split dev --preflight-only
 
-# Chạy baseline 30 câu hoặc 70 câu
+# Chạy baseline 30 câu hoặc 98 câu
 python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev
 python eval/run_eval.py --questions eval/questions.jsonl --split dev
 
 # Tiếp tục đúng checkpoint sau khi bị ngắt hoặc hết hạn mức API
 python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --resume eval/results/baseline_v30_dev.json
-python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_v70_dev.json
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_v98_dev.json
 ```
 
 Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
 
-`summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 70 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
+`summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 98 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
 
-Chỉ chạy heldout khi đánh giá cuối; cần `--split heldout --confirm-final` cùng đúng file câu hỏi. Có thể audit gold SQL bộ 70 mà không gọi LLM bằng `python eval/audit_gold.py`. Notebook `notebooks/baseline_eval.ipynb` dùng chung runner, mặc định không gọi API.
+Chỉ chạy heldout khi đánh giá cuối; cần `--split heldout --confirm-final` cùng đúng file câu hỏi. Có thể audit gold SQL bộ 98 mà không gọi LLM bằng `notebooks/audit_gold.ipynb`. Notebook `notebooks/baseline_eval.ipynb` dùng chung runner; đặt `RUN_EVALUATION=False` nếu chỉ muốn kiểm tra mà không gọi API. Xem `eval/README.md` để biết cách dùng notebook.

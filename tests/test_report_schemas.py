@@ -36,7 +36,8 @@ def _direct_figure() -> Figure:
 def test_query_result_keeps_existing_frozen_dataclass_contract() -> None:
     result = QueryResult(rows=[{"revenue": 1250000.5}], truncated=False)
     assert is_dataclass(result)
-    assert set(result.__dataclass_fields__) == {"rows", "truncated"}
+    assert set(result.__dataclass_fields__) == {"rows", "truncated", "columns"}
+    assert result.columns == ()  # backward-compatible construction by report agents
     with pytest.raises(FrozenInstanceError):
         result.truncated = True
 
