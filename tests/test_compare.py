@@ -70,3 +70,17 @@ def test_column_permutation_preserves_duplicates_and_row_order() -> None:
         order_matters=True, ignore_column_order=True,
     )
     assert not results_match([(1, 2)], [(1, 2, 3)], ignore_column_order=True)
+
+
+def test_per_question_extra_limit_and_empty_result_width() -> None:
+    assert results_match([(1, 100)], [(1, "a", "b", "c", 100)], max_extra_columns=3)
+    assert not results_match([(1, 100)], [(1, "a", "b", "c", 100)], max_extra_columns=2)
+    assert not results_match([], [], expected_column_count=2, actual_column_count=1)
+    assert results_match([], [], expected_column_count=2, actual_column_count=3,
+                         max_extra_columns=1)
+
+
+def test_score_columns_are_case_insensitive_and_booleans_need_a_policy() -> None:
+    assert results_match([{"ID": 1, "Total": 4}], [(1, 4)], score_columns=["id", "total"])
+    # Python considers True == 1. Keep this explicit until the benchmark adopts typed matching.
+    assert results_match([(True,)], [(1,)])

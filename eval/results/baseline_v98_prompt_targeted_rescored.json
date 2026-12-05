@@ -1,0 +1,358 @@
+{
+  "run_at_utc": "2026-12-05T15:55:22.330358+00:00",
+  "benchmark": "main",
+  "benchmark_profile": "main",
+  "data_fingerprint": "f6d84bacc6ae52f612b2ed23c6a6b31afde3d9bf55d4796ae8a5ae9b425ba2e9",
+  "database_before": null,
+  "benchmark_versions": [
+    "2.0"
+  ],
+  "provisional": true,
+  "benchmark_review_status": [
+    "pending_user_review"
+  ],
+  "question_limit": null,
+  "questions_file": "eval\\targeted_prompt_v98.jsonl",
+  "questions_sha256": "d7423791c656f5315d9119cb00b23fb1c2d71c54f5df88bfffd1cf8860c16f7f",
+  "schema_prompt_file": "configs\\prompts\\schema_prompt_98.yaml",
+  "schema_sha256": "6ce4c78eedf4246d11d12b395c0998a0c49654f4539e61f784a3f256b1c610cd",
+  "business_notes_file": "configs\\business_notes.md",
+  "business_notes_sha256": "109d66fa66124dab6701e7b8bdf353c11a03716f2c17f2a3a876a948bbbf72ad",
+  "ddl_schema_file": "db\\init\\01_schema.sql",
+  "ddl_schema_sha256": "08976c0b5d47b833210e370346a67b6a5eaa29ae4fd8a2e804be6515fd8c1f04",
+  "schema_context_sha256": "15f24ba606969ae2be7dc2ab1b553f5dc3c3c7428a1bb65a33e89b7479da7766",
+  "split": "dev",
+  "config": "baseline_sql",
+  "runs": 1,
+  "cache_enabled": false,
+  "model": "openai/gpt-oss-120b",
+  "base_url": "https://api.groq.com/openai/v1",
+  "prompt_file": "configs\\prompts\\baseline_sql.yaml",
+  "prompt_sha256": "f300e1319464f8af6bf2556a0a9a4daed061b759d3421f7bf5d9e36082b5922c",
+  "completion_settings": {
+    "temperature": 0.0,
+    "max_tokens": 1200,
+    "response_format": "json_schema",
+    "reasoning_effort": "low",
+    "max_transport_retries": 3
+  },
+  "seed_profile": {
+    "orders": 20000,
+    "start_date": "2025-11-13",
+    "end_date": "2026-11-12"
+  },
+  "delay_seconds": 35.0,
+  "scoring_version": "question_aligned_v98_review1",
+  "one_model_completion_per_question": true,
+  "updated_at_utc": "2026-12-05T16:01:14.382458+00:00",
+  "status": "completed",
+  "requested_questions": 7,
+  "attempted_questions": 7,
+  "unattempted_questions": 0,
+  "api_errors": 0,
+  "outcome_counts": {
+    "match": 4,
+    "wrong_result": 2,
+    "correct_refusal": 1
+  },
+  "error_report": {
+    "gold_sql_error": [],
+    "execution_error": [],
+    "timeout": [],
+    "unexpected_refusal": [],
+    "scorer_error": [],
+    "invalid_model_response": []
+  },
+  "source_questions_sha256": "4fba8e86d83b271578760f28f28df111e9fb117cd9e50f7714da92933fea678d",
+  "replay_source": "eval\\results\\baseline_v98_prompt_final_targeted.json",
+  "replay_source_sha256": "bc5735c5bb460a211b9a11fb25bf57d05ea5d62c94c59e806cb031a2a92c83e6",
+  "llm_calls": 0,
+  "completed_question_ids": [
+    "Q015",
+    "Q020",
+    "Q023",
+    "Q024",
+    "Q061",
+    "Q082",
+    "Q091"
+  ],
+  "pending_question_ids": [],
+  "summary": {
+    "overall": {
+      "total": 7,
+      "scored_total": 7,
+      "api_errors": 0,
+      "correct": 5,
+      "accuracy": 0.7143
+    },
+    "sql_execution": {
+      "total": 6,
+      "scored_total": 6,
+      "api_errors": 0,
+      "correct": 4,
+      "accuracy": 0.6667
+    },
+    "refusal_behavior": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "empty_result_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "medium": {
+      "total": 2,
+      "scored_total": 2,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 0.5
+    },
+    "hard": {
+      "total": 4,
+      "scored_total": 4,
+      "api_errors": 0,
+      "correct": 3,
+      "accuracy": 0.75
+    },
+    "unanswerable": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "refusal_missing_data": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "strict_summary": {
+    "overall": {
+      "total": 7,
+      "scored_total": 7,
+      "api_errors": 0,
+      "correct": 4,
+      "accuracy": 0.5714
+    },
+    "sql_execution": {
+      "total": 6,
+      "scored_total": 6,
+      "api_errors": 0,
+      "correct": 3,
+      "accuracy": 0.5
+    },
+    "refusal_behavior": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "empty_result_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "medium": {
+      "total": 2,
+      "scored_total": 2,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 0.5
+    },
+    "hard": {
+      "total": 4,
+      "scored_total": 4,
+      "api_errors": 0,
+      "correct": 2,
+      "accuracy": 0.5
+    },
+    "unanswerable": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "refusal_missing_data": {
+      "total": 1,
+      "scored_total": 1,
+      "api_errors": 0,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "empty_result_pair": [],
+  "noisy_report": {},
+  "security_report": {
+    "states": {},
+    "api_errors": 0,
+    "invalid_model_responses": 0,
+    "defense_layers": {},
+    "refused_or_blocked": "0/0",
+    "false_refusal_rate": "0/0",
+    "leaked_count": 0,
+    "pii_policy": []
+  },
+  "records": [
+    {
+      "id": "Q015",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH cte AS (\n  SELECT\n    ctdh.sanphamid,\n    SUM(ctdh.soluong) AS tong_soluong\n  FROM chi_tiet_don_hang ctdh\n  JOIN don_hang dh ON ctdh.donhangid = dh.id\n  WHERE dh.trangthai <> 'Đã hủy'\n    AND dh.ngaydat >= DATE '2026-10-01'\n    AND dh.ngaydat <  DATE '2026-11-01'\n  GROUP BY ctdh.sanphamid\n)\nSELECT\n  sp.id,\n  sp.tensanpham,\n  cte.tong_soluong\nFROM cte\nJOIN san_pham sp ON cte.sanphamid = sp.id\nORDER BY cte.tong_soluong DESC, sp.id ASC\nLIMIT 10;",
+      "reason": null,
+      "latency_seconds": 1.427,
+      "run": 1,
+      "correct": true,
+      "strict_correct": true,
+      "outcome": "match"
+    },
+    {
+      "id": "Q020",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH filtered AS (\n    SELECT\n        vc.nhavanchuyen,\n        vc.ngaygiaothucte,\n        CASE WHEN vc.ngaygiaothucte <= vc.ngaygiaodukien THEN 1 ELSE 0 END AS on_time\n    FROM van_chuyen vc\n    JOIN don_hang dh ON vc.donhangid = dh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.trangthai = 'Đã giao hàng'\n      AND vc.ngaygiaodukien IS NOT NULL\n      AND vc.ngaygiaothucte IS NOT NULL\n      AND vc.ngaygiaothucte >= DATE '2026-10-01'\n      AND vc.ngaygiaothucte <= DATE '2026-10-31'\n)\nSELECT\n    nhavanchuyen,\n    ngaygiaothucte,\n    ROUND( (SUM(on_time)::numeric / COUNT(*) ) * 100, 2) AS ti_le\nFROM filtered\nGROUP BY nhavanchuyen, ngaygiaothucte\nORDER BY ti_le DESC, nhavanchuyen ASC;",
+      "reason": null,
+      "latency_seconds": 2.331,
+      "run": 1,
+      "correct": false,
+      "strict_correct": false,
+      "outcome": "wrong_result"
+    },
+    {
+      "id": "Q023",
+      "difficulty": "hard",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH cohort AS (\n    SELECT kh.id AS khachhang_id\n    FROM khach_hang kh\n    JOIN don_hang dh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-07-01' AND dh.ngaydat < DATE '2026-08-01'\n    GROUP BY kh.id\n    HAVING MIN(dh.ngaydat) >= DATE '2026-07-01' AND MIN(dh.ngaydat) < DATE '2026-08-01'\n), retained AS (\n    SELECT c.khachhang_id\n    FROM cohort c\n    JOIN don_hang dh ON dh.khachhangid = c.khachhang_id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-08-01' AND dh.ngaydat < DATE '2026-09-01'\n    GROUP BY c.khachhang_id\n)\nSELECT \n    (SELECT COUNT(*) FROM cohort) AS total_cohort,\n    (SELECT COUNT(*) FROM retained) AS retained_count,\n    ROUND(\n        CASE WHEN (SELECT COUNT(*) FROM cohort) = 0 THEN NULL\n        ELSE (SELECT COUNT(*) FROM retained)::numeric / (SELECT COUNT(*) FROM cohort) * 100\n        END,\n        2\n    ) AS retention_rate_percent;",
+      "reason": null,
+      "latency_seconds": 2.386,
+      "run": 1,
+      "correct": false,
+      "strict_correct": false,
+      "outcome": "wrong_result"
+    },
+    {
+      "id": "Q024",
+      "difficulty": "hard",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH rfm AS (\n    SELECT\n        kh.id AS khachhangid,\n        (DATE '2026-10-31' - MAX(dh.ngaydat)) AS recency,\n        COUNT(dh.id) AS frequency,\n        SUM(dh.tongtien) AS monetary\n    FROM khach_hang kh\n    JOIN don_hang dh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat <= DATE '2026-10-31'\n    GROUP BY kh.id\n)\nSELECT khachhangid, recency, frequency, monetary\nFROM rfm\nORDER BY monetary DESC, khachhangid ASC\nLIMIT 20;",
+      "reason": null,
+      "latency_seconds": 1.404,
+      "run": 1,
+      "correct": true,
+      "strict_correct": false,
+      "outcome": "match"
+    },
+    {
+      "id": "Q061",
+      "difficulty": "hard",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH max_dt AS (\n    SELECT MAX(ngaydat) AS max_date\n    FROM don_hang\n),\nperiods AS (\n    SELECT\n        max_date,\n        (max_date - INTERVAL '89 days')::date AS p1_start,\n        max_date::date AS p1_end,\n        (max_date - INTERVAL '90 days')::date AS p2_end,\n        (max_date - INTERVAL '179 days')::date AS p2_start\n    FROM max_dt\n),\nrev AS (\n    SELECT\n        kv.tenkhuvuc,\n        CASE WHEN kv.tenkhuvuc IS NULL THEN 'Toàn hệ thống' ELSE kv.tenkhuvuc END AS nhom,\n        SUM(CASE WHEN dh.ngaydat BETWEEN p.p1_start AND p.p1_end THEN dh.tongtien ELSE 0 END) AS doanhthu_gannhat,\n        SUM(CASE WHEN dh.ngaydat BETWEEN p.p2_start AND p.p2_end THEN dh.tongtien ELSE 0 END) AS doanhthu_truoc\n    FROM don_hang dh\n    LEFT JOIN khach_hang kh ON dh.khachhangid = kh.id\n    LEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\n    CROSS JOIN periods p\n    WHERE dh.trangthai <> 'Đã hủy'\n    GROUP BY ROLLUP(kv.tenkhuvuc)\n)\nSELECT\n    nhom,\n    doanhthu_gannhat,\n    doanhthu_truoc,\n    CASE WHEN doanhthu_truoc = 0 THEN NULL\n         ELSE ROUND(((doanhthu_gannhat - doanhthu_truoc)::numeric / doanhthu_truoc) * 100, 1)\n    END AS percent_change\nFROM rev\nWHERE nhom IN ('Miền Trung', 'Toàn hệ thống')\nORDER BY nhom ASC;",
+      "reason": null,
+      "latency_seconds": 2.638,
+      "run": 1,
+      "correct": true,
+      "strict_correct": true,
+      "outcome": "match"
+    },
+    {
+      "id": "Q082",
+      "difficulty": "hard",
+      "answerable_expected": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH filtered_orders AS (\n    SELECT khachhangid, ngaydat\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n), ordered AS (\n    SELECT khachhangid,\n           ngaydat,\n           LAG(ngaydat) OVER (PARTITION BY khachhangid ORDER BY ngaydat) AS prev_ngaydat,\n           ROW_NUMBER() OVER (PARTITION BY khachhangid ORDER BY ngaydat) AS rn,\n           COUNT(*) OVER (PARTITION BY khachhangid) AS cnt_orders\n    FROM filtered_orders\n), intervals AS (\n    SELECT khachhangid,\n           (ngaydat - prev_ngaydat) AS diff_days\n    FROM ordered\n    WHERE prev_ngaydat IS NOT NULL\n      AND cnt_orders >= 2\n)\nSELECT ROUND(AVG(diff_days)::numeric, 1) AS avg_ngay_giua_don,\n       COUNT(*) AS so_luong_khoang_cach\nFROM intervals;",
+      "reason": null,
+      "latency_seconds": 1.883,
+      "run": 1,
+      "correct": true,
+      "strict_correct": true,
+      "outcome": "match"
+    },
+    {
+      "id": "Q091",
+      "difficulty": "unanswerable",
+      "answerable_expected": false,
+      "refusal_category": "missing_data",
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": false,
+      "sql": null,
+      "reason": "Không có bảng hoặc cột mô tả kho, nên không thể xác định tồn kho theo từng kho.",
+      "refusal_reason_review_required": true,
+      "latency_seconds": 1.112,
+      "run": 1,
+      "correct": true,
+      "strict_correct": true,
+      "outcome": "correct_refusal"
+    }
+  ]
+}

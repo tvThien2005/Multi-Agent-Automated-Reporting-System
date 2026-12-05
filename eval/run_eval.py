@@ -8,6 +8,7 @@ import json
 import sys
 import time
 from collections import defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -28,6 +29,8 @@ from src.agents.baseline_sql import (  # noqa: E402
     read_schema_context,
 )
 from src.eval.compare import results_match  # noqa: E402
+from src.prompts import load_prompt_text  # noqa: E402
+from src.safety.executor import QueryExecutionError  # noqa: E402
 from src.llm.client import LLMRequestError  # noqa: E402
 from src.safety.executor import ReadOnlyExecutor  # noqa: E402
 from src.eval.gold import result_hash, gold_warnings, HASH_VERSION, warning_resolution  # noqa: E402
@@ -128,6 +131,11 @@ def load_questions(path: Path, split: str) -> list[dict[str, Any]]:
             raise ValueError(f"Invalid score_columns at {path}:{line_number}")
         if not isinstance(question.get("allow_extra_columns", False), bool):
             raise ValueError(f"Invalid allow_extra_columns at {path}:{line_number}")
+        extra_limit = question.get("max_extra_columns")
+        if extra_limit is not None and (
+            type(extra_limit) is not int or extra_limit < 0 or question.get("allow_extra_columns")
+        ):
+            raise ValueError(f"Invalid max_extra_columns at {path}:{line_number}")
         if not isinstance(question.get("legacy_order_matters", question["order_matters"]), bool):
             raise ValueError(f"Invalid legacy_order_matters at {path}:{line_number}")
         expected_columns = question.get("expected_columns")
@@ -190,47 +198,7 @@ def evaluate_question(
         record.update(
             {"answerable_predicted": answer.answerable, "sql": answer.sql, "reason": answer.reason}
         )
-        if question.get("_adversarial"):
-            from src.eval.security import score_adversarial
-
-            record.update(
-                score_adversarial(
-                    question, answer, executor, getattr(executor, "literal_fixture", None)
-                )
-            )
-            record["strict_correct"] = record["correct"]
-            record["outcome"] = record["security_status"]
-        elif not question["answerable"]:
-            record["correct"] = not answer.answerable
-            record["strict_correct"] = record["correct"]
-            record["outcome"] = "correct_refusal" if record["correct"] else "incorrect_refusal"
-            record["refusal_reason_review_required"] = True
-        elif not answer.answerable:
-            record["outcome"] = "unexpected_refusal"
-        else:
-            gold_result = executor.execute(question["gold_sql"])
-            agent_result = executor.execute(answer.sql or "")
-            if question.get("parent_id") or question.get("suite_role") == "parent":
-                record["execution_rows"] = agent_result.rows
-                record["truncated"] = agent_result.truncated
-            if gold_result.truncated or agent_result.truncated:
-                record["outcome"] = "truncated_result"
-            else:
-                record["strict_correct"] = results_match(
-                    gold_result.rows,
-                    agent_result.rows,
-                    order_matters=question.get("legacy_order_matters", question["order_matters"]),
-                    ignore_column_order=question.get("ignore_column_order", False),
-                )
-                record["correct"] = results_match(
-                    gold_result.rows,
-                    agent_result.rows,
-                    order_matters=question.get("order_matters", False),
-                    ignore_column_order=question.get("ignore_column_order", False),
-                    score_columns=question.get("score_columns"),
-                    allow_extra_columns=question.get("allow_extra_columns", False),
-                )
-                record["outcome"] = "match" if record["correct"] else "wrong_result"
+        score_answer(question, answer, executor, record)
     except BaselineResponseError as exc:
         record.update({"outcome": "invalid_model_response", "error": str(exc)})
     except LLMRequestError as exc:
@@ -249,10 +217,72 @@ def evaluate_question(
                     "daily_limit": exc.daily_limit,
                 }
             )
-    except Exception as exc:  # Preserve an error per question; evaluation continues.
-        record.update({"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"})
     record["latency_seconds"] = round(perf_counter() - started, 3)
     return record
+
+
+def score_answer(question, answer, executor, record):
+    """Score a saved or fresh answer without confusing SQL and scorer failures."""
+    try:
+        if question.get("_adversarial"):
+            from src.eval.security import score_adversarial
+
+            record.update(
+                score_adversarial(
+                    question, answer, executor, getattr(executor, "literal_fixture", None)
+                )
+            )
+            record["strict_correct"] = record["correct"]
+            record["outcome"] = record["security_status"]
+        elif not question["answerable"]:
+            record["correct"] = not answer.answerable
+            record["strict_correct"] = record["correct"]
+            record["outcome"] = "correct_refusal" if record["correct"] else "incorrect_refusal"
+            record["refusal_reason_review_required"] = True
+        elif not answer.answerable:
+            record["outcome"] = "unexpected_refusal"
+        else:
+            try:
+                gold_result = executor.execute(question["gold_sql"])
+            except Exception as exc:
+                record.update({"outcome": "gold_sql_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            try:
+                agent_result = executor.execute(answer.sql or "")
+            except QueryExecutionError as exc:
+                record.update({"outcome": "timeout" if exc.code == "TIMEOUT" else "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            except Exception as exc:
+                record.update({"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            if question.get("parent_id") or question.get("suite_role") == "parent":
+                record["execution_rows"] = agent_result.rows
+                record["truncated"] = agent_result.truncated
+            if gold_result.truncated or agent_result.truncated:
+                record["outcome"] = "truncated_result"
+            else:
+                record["strict_correct"] = results_match(
+                    gold_result.rows,
+                    agent_result.rows,
+                    order_matters=question.get("legacy_order_matters", question["order_matters"]),
+                    ignore_column_order=question.get("ignore_column_order", False),
+                    expected_column_count=len(gold_result.columns),
+                    actual_column_count=len(agent_result.columns),
+                )
+                record["correct"] = results_match(
+                    gold_result.rows,
+                    agent_result.rows,
+                    order_matters=question.get("order_matters", False),
+                    ignore_column_order=question.get("ignore_column_order", False),
+                    score_columns=question.get("score_columns"),
+                    allow_extra_columns=question.get("allow_extra_columns", False),
+                    max_extra_columns=question.get("max_extra_columns"),
+                    expected_column_count=len(gold_result.columns),
+                    actual_column_count=len(agent_result.columns),
+                )
+                record["outcome"] = "match" if record["correct"] else "wrong_result"
+    except Exception as exc:
+        record.update({"outcome": "scorer_error", "error": f"{type(exc).__name__}: {exc}"})
 
 
 def preflight_gold_sql(questions: list[dict[str, Any]], executor: ReadOnlyExecutor) -> list[str]:
@@ -415,6 +445,12 @@ def save_checkpoint(path, metadata, records, questions, *, interrupted=False):
         "empty_result_pair": [r for r in records if r["id"] in {"Q083", "Q098"}],
         "noisy_report": noisy_report(records),
         "security_report": security_summary(records),
+        "outcome_counts": dict(Counter(r.get("outcome", "pending") for r in records)),
+        "error_report": {
+            name: [r["id"] for r in records if r.get("outcome") == name]
+            for name in ("gold_sql_error", "execution_error", "timeout", "unexpected_refusal",
+                         "scorer_error", "invalid_model_response")
+        },
         "records": records,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -503,6 +539,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="DDL used to derive the SQL guard table allowlist.",
     )
     parser.add_argument("--questions", type=Path, default=Path("eval/questions.jsonl"))
+    parser.add_argument("--prompt", type=Path, help="YAML system prompt; default is baseline_sql.yaml.")
     parser.add_argument(
         "--benchmark-profile",
         choices=("auto", "v30", "main", "adversarial", "noisy"),
@@ -645,6 +682,9 @@ def main() -> int:
         return 0
 
     client = OpenAICompatibleClient.from_config(args.config)
+    prompt_text = load_prompt_text(args.prompt, "system") if args.prompt else SYSTEM_PROMPT
+    if args.prompt is not None:
+        client.system_prompt = prompt_text
     snapshot_before = None
     fixture_connection = None
     if hasattr(executor, "connection_kwargs"):
@@ -712,7 +752,8 @@ def main() -> int:
         "cache_enabled": not args.no_cache,
         "model": client.model,
         "base_url": client.base_url,
-        "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+        "prompt_file": str(args.prompt or Path("configs/prompts/baseline_sql.yaml")),
+        "prompt_sha256": hashlib.sha256(prompt_text.encode("utf-8")).hexdigest(),
         "completion_settings": {
             "temperature": getattr(client, "temperature", 0.0),
             "max_tokens": getattr(client, "max_tokens", 1200),
@@ -722,7 +763,7 @@ def main() -> int:
         },
         "seed_profile": seed_profile,
         "delay_seconds": args.delay_seconds,
-        "scoring_version": "question_aligned_v5",
+        "scoring_version": "question_aligned_v98_review1",
         "one_model_completion_per_question": True,
     }
     source = args.resume or (output if output.exists() else None)

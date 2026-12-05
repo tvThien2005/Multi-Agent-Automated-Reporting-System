@@ -46,8 +46,16 @@ def results_match(
     decimal_places: int = 4,
     score_columns: Sequence[str] | None = None,
     allow_extra_columns: bool = False,
+    max_extra_columns: int | None = None,
+    expected_column_count: int | None = None,
+    actual_column_count: int | None = None,
 ) -> bool:
     """Compare required gold values, optionally allowing extra model columns."""
+    if max_extra_columns is not None and (
+        type(max_extra_columns) is not int or max_extra_columns < 0
+    ):
+        raise ValueError("max_extra_columns must be a non-negative integer.")
+    extra_limit = max_extra_columns if max_extra_columns is not None else (2 if allow_extra_columns else 0)
     expected_source = list(expected_rows)
     actual_source = list(actual_rows)
     if score_columns is not None:
@@ -55,7 +63,7 @@ def results_match(
         if not required or len(required) != len(set(required)):
             raise ValueError("score_columns must contain unique column names.")
         expected_source = [
-            {column: row[column] for column in required}
+            {column: {key.lower(): value for key, value in row.items()}[column] for column in required}
             for row in expected_source
         ]
     expected = normalize_rows(expected_source, decimal_places=decimal_places)
@@ -67,10 +75,13 @@ def results_match(
     if len(expected) != len(actual):
         return False
     if not expected:
-        return True
+        if expected_column_count is None or actual_column_count is None:
+            return True
+        required_width = len(score_columns) if score_columns is not None else expected_column_count
+        return required_width <= actual_column_count <= required_width + extra_limit
     expected_width = len(expected[0])
     actual_width = len(actual[0])
-    max_width = expected_width + 2 if allow_extra_columns else expected_width
+    max_width = expected_width + extra_limit
     if actual_width < expected_width or actual_width > max_width:
         return False
     if any(len(row) != expected_width for row in expected):

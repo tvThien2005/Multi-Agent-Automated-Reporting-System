@@ -61,6 +61,7 @@ class OpenAICompatibleClient:
         temperature: float = 0.0,
         max_tokens: int = 1200,
         timeout_seconds: int = 60,
+        system_prompt: str = SYSTEM_PROMPT,
     ) -> None:
         if not api_key:
             raise ValueError("BASELINE_API_KEY is required.")
@@ -74,6 +75,7 @@ class OpenAICompatibleClient:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.timeout_seconds = timeout_seconds
+        self.system_prompt = system_prompt
         self.client = LLMClient(
             base_url=self.base_url,
             api_key=self.api_key,
@@ -102,7 +104,7 @@ class OpenAICompatibleClient:
         """Make the baseline's sole LLM request for one question."""
         content, self.last_metadata = self.client.complete(
             [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": self.system_prompt},
                 {
                     "role": "user",
                     "content": f"Schema PostgreSQL:\n{schema_context}\n\nCâu hỏi: {question_vi}",
