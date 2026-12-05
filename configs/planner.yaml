@@ -1,0 +1,3 @@
+max_data_questions: 12
+default_window_days: 30
+validation_retries: 2

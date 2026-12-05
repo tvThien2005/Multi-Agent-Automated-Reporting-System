@@ -62,6 +62,10 @@ htmlcov/
 .hypothesis/
 .ruff_cache/
 .mypy_cache/
+AGENTS.md
+thi_t_k_giao_di_n_storefront_novamarket_html_prototype.html
+FRONTEND_PLAN.md
+BACKEND_PLAN.md
 
 # ==============================================================================
 # Jupyter Notebooks & Data Exploration
@@ -78,7 +82,7 @@ logs/
 .langsmith/
 .langfuse/
 eval/cache/
-
+.gitignore
 # ==============================================================================
 # Database / Docker Volumes / Local Data Dumps
 # ==============================================================================

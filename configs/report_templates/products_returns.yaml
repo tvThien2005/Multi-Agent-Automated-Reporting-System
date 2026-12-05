@@ -1,0 +1,26 @@
+id: products_returns
+title_vi: Sản phẩm và hoàn tiền
+description_vi: Đối chiếu sản phẩm đã bán và giao dịch hoàn tiền có liên kết sản phẩm.
+sections:
+  - id: scope
+    title_vi: Phạm vi và định nghĩa hoàn tiền
+    required: true
+    analysis_types: [date_range, metric_definition]
+    sample_questions:
+      - Có bao nhiêu đơn không bị hủy theo ngaydat trong khoảng thời gian báo cáo?
+      - Có bao nhiêu giao dịch loaigiaodich là Hoàn tiền và trangthai là Hoàn tiền theo ngaythanhtoan trong kỳ?
+  - id: product_sales
+    title_vi: Sản phẩm bán ra
+    required: true
+    analysis_types: [product_ranking, quantity_sum]
+    sample_questions:
+      - Tổng soluong và SUM(chi_tiet_don_hang.thanhtien) của từng sản phẩm trong các đơn không bị hủy theo ngaydat là bao nhiêu?
+      - Nếu yêu cầu cần tổng doanh thu hoặc biểu đồ theo ngày, SUM(don_hang.tongtien) theo từng ngaydat của các đơn không bị hủy là bao nhiêu?
+      - Những sản phẩm nào dẫn đầu theo số lượng bán trong kỳ?
+  - id: product_refunds
+    title_vi: Hoàn tiền theo sản phẩm
+    required: true
+    analysis_types: [refund_amount, product_ranking]
+    sample_questions:
+      - Tổng sotien hoàn tiền hoàn tất theo thanh_toan.sanphamid và ngaythanhtoan trong kỳ là bao nhiêu?
+      - Sản phẩm nào có tổng tiền hoàn cao nhất trong kỳ?

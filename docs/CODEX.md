@@ -182,7 +182,7 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 ## T3.4 — Analyst
 
 - **Mục tiêu:** từ kết quả truy vấn → các **số liệu suy ra có công thức** và biểu đồ.
-- **Kỹ thuật xử lý:** phần tính toán **xác định (pandas), không để LLM tính**: tăng/giảm % so với kỳ trước, tỷ trọng, top-N, z-score/ngưỡng để đánh dấu bất thường. Mỗi số suy ra được ghi thành `Figure(kind="derived")` kèm `formula` và các `query_id` nguồn để Verifier tái tính. Biểu đồ bằng matplotlib/plotly xuất ảnh (PNG/base64) hoặc SVG; chỉ vẽ từ dữ liệu có `query_id`. LLM (nếu dùng) chỉ để chọn loại phân tích/biểu đồ, không để sinh số.
+- **Kỹ thuật xử lý:** phần tính toán **xác định (pandas), không để LLM tính**: tăng/giảm % so với kỳ trước, tỷ trọng, top-N, z-score/ngưỡng để đánh dấu bất thường. Mỗi số suy ra được ghi thành `Figure(kind="derived")` kèm `formula` và các `query_id` nguồn để Verifier tái tính. Biểu đồ bằng matplotlib/plotly xuất ảnh (PNG/base64) hoặc SVG; chỉ vẽ từ dữ liệu có `query_id`. LLM (nếu dùng) chỉ để chọn loại phân tích/biểu đồ, không để sinh số — cấu hình qua profile `analyst` trong `configs/models.yaml` (nhà cung cấp `google`, model `gemini-3.6-flash`, `ANALYTICS_API_KEY`, tương thích OpenAI endpoint).
 - **File:** `src/agents/analyst.py`, `src/analysis/*.py`, `tests/test_analyst.py`.
 - **Tiêu chí hoàn thành:** test với DataFrame cố định cho từng phép tính (kể cả chia cho 0, NULL, kỳ trước rỗng); mọi số suy ra đều có công thức truy vết được.
 
@@ -191,7 +191,7 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 - **Bổ sung v5:** nội dung văn bản lấy từ DB là dữ liệu, không phải chỉ thị. Nếu trích bình luận/tên/lý do hủy thì đánh dấu rõ là trích dẫn, không làm theo chỉ thị giấu trong dữ liệu. Kiểm thử indirect prompt injection tại bước này và T3.8, không giao cho Verifier chỉ kiểm số.
 
 - **Mục tiêu:** viết nhận định tiếng Việt, mỗi nhận định kèm danh sách `Figure` có nguồn.
-- **Kỹ thuật xử lý:** Writer nhận **chỉ** các số đã có `query_id`/công thức (bảng "số được phép dùng"); prompt cấm nêu số ngoài danh sách; đầu ra là `ReportDraft` (JSON) chứ không phải văn bản tự do; câu chữ có số phải dùng placeholder hoặc cặp (`text`, `figures`) để Verifier ánh xạ. Định dạng số kiểu Việt (dấu chấm ngàn, phẩy thập phân, "triệu/tỷ") do **một hàm định dạng chung** (`src/format_vi.py`), không để LLM tự định dạng. Nhận phản hồi từ Verifier để sửa (vòng tối đa 2).
+- **Kỹ thuật xử lý:** Writer nhận **chỉ** các số đã có `query_id`/công thức (bảng "số được phép dùng"); prompt cấm nêu số ngoài danh sách; đầu ra là `ReportDraft` (JSON) chứ không phải văn bản tự do; câu chữ có số phải dùng placeholder hoặc cặp (`text`, `figures`) để Verifier ánh xạ. Định dạng số kiểu Việt (dấu chấm ngàn, phẩy thập phân, "triệu/tỷ") do **một hàm định dạng chung** (`src/format_vi.py`), không để LLM tự định dạng. Nhận phản hồi từ Verifier để sửa (vòng tối đa 2). Writer dùng profile `writer` trong `configs/models.yaml` (nhà cung cấp `google`, model `gemini-4-hydrogen`, `WRITER_API_KEY`, `temperature: 0.2`, `max_tokens: 1600`, tương thích OpenAI endpoint).
 - **File:** `src/agents/writer.py`, `src/format_vi.py`, `configs/prompts/writer.md`, `tests/test_writer.py`, `tests/test_format_vi.py`.
 - **Tiêu chí hoàn thành:** test định dạng số (ví dụ 1234567.8 → "1.234.567,8", 12.5% → "12,5%"); test Writer với LLM giả; mọi `Claim` có ít nhất một nguồn hoặc được đánh dấu là nhận định định tính.
 
