@@ -1,0 +1,22 @@
+id: regional_performance
+title_vi: Hiệu quả bán hàng theo khu vực
+description_vi: Phân tích theo khu vực giao hàng trên đơn, trong khoảng ngày đặt hàng được yêu cầu.
+sections:
+  - id: scope
+    title_vi: Phạm vi và định nghĩa chỉ tiêu
+    required: true
+    analysis_types: [date_range, metric_definition]
+    sample_questions:
+      - Có bao nhiêu đơn không bị hủy bị thiếu khu vực giao hàng (don_hang.khuvucid IS NULL) theo ngaydat trong khoảng thời gian báo cáo?
+  - id: regional_revenue
+    title_vi: Doanh thu và tỷ trọng theo khu vực giao hàng
+    required: true
+    analysis_types: [group_by_region, revenue_share]
+    sample_questions:
+      - Tổng SUM(don_hang.tongtien) của đơn không bị hủy theo từng khu vực (LEFT JOIN khu_vuc lấy tenkhuvuc, giữ cả don_hang.khuvucid IS NULL) theo ngaydat trong kỳ là bao nhiêu?
+  - id: regional_order_value
+    title_vi: Giá trị đơn trung bình theo khu vực
+    required: true
+    analysis_types: [average_order_value, ranking]
+    sample_questions:
+      - Số đơn không bị hủy (COUNT(*)) theo từng khu vực (LEFT JOIN khu_vuc lấy tenkhuvuc, giữ cả don_hang.khuvucid IS NULL) theo ngaydat để Analyst tính AOV là bao nhiêu?

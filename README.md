@@ -148,8 +148,10 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 
 | Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM | Checkpoint mặc định |
 | --- | --- | --- | --- | --- |
-| 30 câu | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/schema_prompt.txt` | `eval/results/baseline_v30_dev.json` |
+| 30 câu | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/prompts/schema_prompt.yaml` | `eval/results/baseline_v30_dev.json` |
 | 70 câu | `eval/questions.jsonl` | 50 dev, 20 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` | `eval/results/baseline_v70_dev.json` |
+
+Prompt hệ thống của baseline nằm ở `configs/prompts/baseline_sql.yaml`. Ngữ cảnh schema cho benchmark 30 câu nằm ở trường `schema_context` của `configs/prompts/schema_prompt.yaml`. Runner hash nội dung đã giải mã; bản chuyển đổi YAML giữ nguyên hash của ngữ cảnh `.txt` cũ để checkpoint trước đây có thể resume. Nếu sửa nội dung schema, checkpoint cũ sẽ không còn phù hợp.
 
 `eval/questions-v30.jsonl` là bản câu hỏi thô ban đầu; để đánh giá hãy dùng bản `questions-v30-eval.jsonl` có gold SQL, split và quy tắc chấm. Hai bộ có thể dùng cùng mã Q001–Q030 nhưng câu hỏi hoặc gold SQL khác nhau, nên kết quả của chúng không được trộn.
 
@@ -172,3 +174,39 @@ Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema,
 `summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 70 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
 
 Chỉ chạy heldout khi đánh giá cuối; cần `--split heldout --confirm-final` cùng đúng file câu hỏi. Có thể audit gold SQL bộ 70 mà không gọi LLM bằng `python eval/audit_gold.py`. Notebook `notebooks/baseline_eval.ipynb` dùng chung runner, mặc định không gọi API.
+
+## 6. Hợp đồng báo cáo và mẫu T3.1
+
+`src/schemas.py` định nghĩa dữ liệu trao đổi giữa Planner, Analyst, Writer và Verifier bằng Pydantic v2. `QueryResult` vẫn là dataclass bất biến với hai trường `rows` và `truncated` để tương thích executor và baseline hiện tại. `ReportState.query_results` lưu các kết quả này theo khóa `query_id`; nguồn của từng con số được ghi trên `Figure`.
+
+Ba mẫu trong `configs/report_templates/` gồm doanh thu theo tuần, hiệu quả theo khu vực, và sản phẩm cùng hoàn tiền. Mỗi mẫu có mục bắt buộc, loại phân tích gợi ý và câu hỏi dữ liệu mẫu. Có thể nạp và kiểm tra các mẫu bằng:
+
+```powershell
+python -c "from src.report_templates import load_report_templates; print(list(load_report_templates()))"
+pytest -q tests/test_report_schemas.py tests/test_report_templates.py
+```
+
+Các mẫu chỉ là đầu vào cho Planner ở bước T3.2; chưa tự chạy SQL hoặc tạo báo cáo. Với hoàn tiền, dữ liệu phản ánh giao dịch `thanh_toan`, không xác nhận hàng hóa đã được trả về kho.
+
+## 7. Planner T3.2
+
+Planner dùng `PLANNER_API_KEY` và profile `planner` trong `configs/models.yaml`. `configs/planner.yaml` giới hạn số câu hỏi dữ liệu, số ngày mặc định và số lần thử lại khi đầu ra LLM sai hợp đồng. Nếu không truyền `reference_date`, Planner lấy `MAX(don_hang.ngaydat)` qua kết nối chỉ đọc; cần database đã nạp dữ liệu. Có thể truyền ngày cố định để chạy lại cùng một báo cáo:
+
+```python
+from datetime import date
+from src.agents.planner import Planner
+
+plan = Planner.from_environment().plan(
+    "Báo cáo doanh thu tuần này so với tuần trước",
+    reference_date=date(2026, 11, 12),
+)
+print(plan.model_dump_json(indent=2))
+```
+
+Prompt hệ thống của Planner nằm ở `configs/prompts/planner.yaml`, trường `system`. Chỉnh nội dung trường này để thay đổi chỉ dẫn gửi cho model; sau đó chạy lại test và khởi động lại kernel notebook để nạp prompt mới.
+
+Với model Groq `openai/gpt-oss-120b`, Planner yêu cầu JSON Schema ở chế độ strict rồi kiểm tra tiếp bằng Pydantic. Giới hạn `max_tokens` của profile planner là 2400 để đủ chỗ cho JSON của các mục và câu hỏi.
+
+Các câu hỏi trong plan ghi khoảng ngày cụ thể; yêu cầu ngoài phạm vi trả `unsupported=true` kèm `reason_vi`. Planner chỉ tạo kế hoạch, chưa chạy SQL hoặc tạo báo cáo.
+
+Với yêu cầu “tuần này so với tuần trước”, nếu ngày tham chiếu ở giữa tuần, Planner so cùng số ngày và cùng thứ ở tuần trước. Ví dụ ngày tham chiếu 12/11/2026 (thứ Năm): so 09–12/11 với 02–05/11; nếu ngày tham chiếu là Chủ Nhật, hai kỳ đều đủ 7 ngày.

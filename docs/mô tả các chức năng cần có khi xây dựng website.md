@@ -7,12 +7,13 @@
 ## 1. Mục tiêu và phạm vi
 
 Website gồm hai phần dùng chung một cơ sở dữ liệu:
+
 - **Storefront (người dùng):** mua sắm cơ bản và chatbot hỏi đáp dùng pipeline RAG.
 - **Admin:** quản trị vận hành và trang tạo báo cáo tự động dùng pipeline multi-agents (planner, analyst, writer, verifier).
 
 **Nguyên tắc MVP:** mỗi chức năng phải thuộc một trong hai nhóm: (1) tạo ra dữ liệu đúng theo schema hiện có để báo cáo có ý nghĩa thật, hoặc (2) phục vụ trực tiếp RAG hoặc báo cáo. Những thứ khác (thanh toán thật, gửi email, đa ngôn ngữ, mobile app, phân tích traffic) nằm ngoài phạm vi.
 
-**Vai trò người dùng:** Khách vãng lai, Khách hàng (đã đăng nhập), Admin.
+**Vai trò người dùng:** Khách hàng (đã đăng nhập), Admin.
 
 ---
 
@@ -21,7 +22,7 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 - **Next.js (App Router, TypeScript):** giao diện, route handlers và Server Actions cho CRUD, checkout.
 - **PostgreSQL:** 13 bảng nghiệp vụ hiện có, cộng một số bảng ứng dụng (xem mục 8) đặt trong schema riêng `app`.
 - **AI service (FastAPI + LangGraph):** hai nhóm endpoint là chat RAG (stream) và tạo báo cáo (job nền, stream tiến trình). Next.js gọi service này từ phía server qua mạng nội bộ Docker (`http://ai-service:8000`) kèm header xác thực `X-Internal-API-Key`; trình duyệt không gọi trực tiếp.
-- **Vector store cho RAG:** `pgvector` hoặc store đang dùng trong pipeline RAG hiện có.
+- **Vector store cho RAG:** `Qdrant` đang dùng trong pipeline RAG hiện có.
 - **Lưu trữ ảnh sản phẩm (P0):** dùng URL ảnh hoặc lưu file cục bộ gắn volume trong Docker (`/uploads/products/...`).
 - **Thư viện gợi ý:** Tailwind + shadcn/ui, Auth.js, Drizzle hoặc Prisma, Zod, Recharts, react-markdown.
 
@@ -32,15 +33,18 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 ## 3. Chức năng phía người dùng (Storefront)
 
 ### 3.1 Duyệt và tìm sản phẩm
+
 - **U1. Trang chủ:** danh mục, sản phẩm nổi bật hoặc mới, khuyến mãi đang hiệu lực (`ngaybatdau <= hôm nay <= ngayketthuc`).
 - **U2. Danh sách sản phẩm:** lọc theo danh mục, khoảng giá, còn hàng; tìm theo tên; sắp xếp (giá, mới nhất, điểm đánh giá); phân trang. Chỉ hiển thị sản phẩm `active`.
 - **U3. Chi tiết sản phẩm:** tên, giá bán, danh mục, mô tả, hình ảnh, tình trạng tồn kho (còn hàng, sắp hết, hết hàng), điểm đánh giá trung bình và danh sách đánh giá, nút thêm vào giỏ. Sản phẩm `inactive` hoặc `discontinued` hiện nhãn ngừng bán và không cho mua.
 
 ### 3.2 Tài khoản
+
 - **U4. Đăng ký, đăng nhập, đăng xuất:** đăng ký gồm họ tên, email, số điện thoại, khu vực, mật khẩu. Tạo bản ghi `khach_hang` với `ngaydangky` là ngày hiện tại và `phankhuc` là `'New'`. Email không được trùng.
 - **U5. Hồ sơ cá nhân:** xem và sửa họ tên, số điện thoại, khu vực, danh sách địa chỉ giao hàng.
 
 ### 3.3 Giỏ hàng và đặt hàng
+
 - **U6. Giỏ hàng:** thêm, sửa số lượng, xóa; kiểm tra tồn kho khi thay đổi; lưu theo tài khoản (khách vãng lai dùng `localStorage` rồi gộp khi đăng nhập).
 - **U7. Checkout:** chọn địa chỉ và khu vực; chọn nhà vận chuyển (`GHN`, `GHTK`, `Viettel Post`, `J&T`) kèm phí; nhập mã khuyến mãi (kiểm tra `makhuyenmai` và thời hạn hiệu lực; **quy ước MVP:** tối đa 1 mã/đơn, làm tròn `sotiengiam` về số nguyên VNĐ và đảm bảo `tongtien >= 0`); chọn phương thức thanh toán (`Tiền mặt`, `Chuyển khoản`, `Momo`, `VNPay`, `Thẻ tín dụng`, đều ở dạng mô phỏng); trang xác nhận đơn.
 - **U8. Xử lý đặt hàng trong một transaction duy nhất:**
@@ -54,6 +58,7 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 - **Quy ước tổng tiền:** `don_hang.tongtien = tổng thanhtien - tổng sotiengiam`; phí vận chuyển lưu riêng ở `van_chuyen`. Cần khớp với cách dữ liệu seed đang tính để số liệu cũ và mới nhất quán trong báo cáo.
 
 ### 3.4 Sau khi mua
+
 - **U9. Đơn hàng của tôi:** danh sách và chi tiết (sản phẩm, khuyến mãi, thanh toán, vận chuyển, trạng thái).
 - **U10. Hủy đơn:** chỉ khi đơn ở trạng thái `'Đang xử lý'` hoặc `'Đã xác nhận'`; bắt buộc nhập `lydohuy`; thực hiện trong 1 transaction:
   - Đổi `don_hang.trangthai = 'Đã hủy'` và **đồng bộ `van_chuyen.trangthai = 'Đã hủy'`**.
@@ -63,6 +68,7 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 - **U12. Đánh giá sản phẩm:** chỉ cho sản phẩm thuộc đơn `'Đã giao hàng'`; điểm 1 đến 5, bình luận không bắt buộc; mỗi cặp `(đơn, sản phẩm)` đánh giá một lần. Khi có đánh giá mới, đánh dấu cờ `needs_reindex = true` trong `app.san_pham_meta` để Admin cập nhật tóm tắt đánh giá theo đợt ở A9 (không gọi LLM ngay lúc user gửi đánh giá).
 
 ### 3.5 Chatbot hỏi đáp RAG
+
 - **U13. Widget chat nổi trên mọi trang:** trả lời dạng stream (SSE), giữ lịch sử theo phiên, câu hỏi gợi ý, nút xóa hội thoại, phản hồi hữu ích hoặc không hữu ích.
 - **U14. Nguồn tri thức được lập chỉ mục:** (a) mô tả và thuộc tính sản phẩm, danh mục; (b) chính sách đổi trả, hủy đơn, vận chuyển, thanh toán, khuyến mãi; (c) FAQ; (d) tóm tắt đánh giá của từng sản phẩm.
 - **U15. Dữ liệu động không nằm trong vector index:** giá, tồn kho, khuyến mãi còn hiệu lực được lấy trực tiếp từ DB qua tool để không bao giờ lỗi thời. Dữ liệu cá nhân (đơn hàng của tôi, tình trạng giao hàng) chỉ trả lời khi đã đăng nhập, `customer_id` lấy từ session ở phía server, không để LLM tự truyền tham số này.
@@ -104,21 +110,21 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 
 ## 6. Sơ đồ trang (route map)
 
-| Route | Vai trò | Mô tả |
-| :--- | :--- | :--- |
-| `/` | Mọi người | Trang chủ |
-| `/products`, `/products/[id]` | Mọi người | Danh sách và chi tiết sản phẩm |
-| `/login`, `/register` | Khách vãng lai | Đăng nhập, đăng ký |
-| `/cart`, `/checkout` | Khách hàng | Giỏ hàng, thanh toán |
-| `/account`, `/account/orders`, `/account/orders/[id]` | Khách hàng | Hồ sơ, đơn hàng, chi tiết đơn |
-| `/admin` | Admin | Dashboard KPI |
-| `/admin/products`, `/admin/inventory` | Admin | Sản phẩm, tồn kho, phiếu nhập |
-| `/admin/orders`, `/admin/customers` | Admin | Đơn hàng, khách hàng |
-| `/admin/promotions`, `/admin/reviews` | Admin | Khuyến mãi, đánh giá |
-| `/admin/knowledge` | Admin | Tri thức RAG |
-| `/admin/reports`, `/admin/reports/new`, `/admin/reports/[id]` | Admin | Lịch sử, tạo mới, xem báo cáo |
+| Route                                                         | Vai trò            | Mô tả                          |
+| :------------------------------------------------------------ | :----------------- | :----------------------------- |
+| `/`                                                           | Mọi người          | Trang chủ                      |
+| `/products`, `/products/[id]`                                 | Mọi người          | Danh sách và chi tiết sản phẩm |
+| `/login`, `/register`                                         | Đăng nhập, đăng ký |
+| `/cart`, `/checkout`                                          | Khách hàng         | Giỏ hàng, thanh toán           |
+| `/account`, `/account/orders`, `/account/orders/[id]`         | Khách hàng         | Hồ sơ, đơn hàng, chi tiết đơn  |
+| `/admin`                                                      | Admin              | Dashboard KPI                  |
+| `/admin/products`, `/admin/inventory`                         | Admin              | Sản phẩm, tồn kho, phiếu nhập  |
+| `/admin/orders`, `/admin/customers`                           | Admin              | Đơn hàng, khách hàng           |
+| `/admin/promotions`, `/admin/reviews`                         | Admin              | Khuyến mãi, đánh giá           |
+| `/admin/knowledge`                                            | Admin              | Tri thức RAG                   |
+| `/admin/reports`, `/admin/reports/new`, `/admin/reports/[id]` | Admin              | Lịch sử, tạo mới, xem báo cáo  |
 
-*Chatbot là widget toàn cục nên không có route riêng.*
+_Chatbot là widget toàn cục nên không có route riêng._
 
 ---
 
@@ -131,7 +137,7 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 - **Báo cáo:** tạo job, proxy stream tiến trình, lấy kết quả, danh sách, chạy lại, hủy, xuất file.
 - **Dashboard:** các endpoint KPI nhận khoảng thời gian.
 
-*Mọi endpoint kiểm tra đầu vào bằng Zod và kiểm tra quyền ở server.*
+_Mọi endpoint kiểm tra đầu vào bằng Zod và kiểm tra quyền ở server._
 
 ---
 
@@ -139,16 +145,16 @@ Website gồm hai phần dùng chung một cơ sở dữ liệu:
 
 Toàn bộ bảng ứng dụng được đặt trong schema `app` và **không cấp quyền cho role chỉ đọc của agent Text-to-SQL** để giữ 13 bảng gốc sạch sẽ và tránh lộ dữ liệu cá nhân (PII).
 
-| Bảng (`app.*`) | Mục đích | Cột chính |
-| :--- | :--- | :--- |
-| `tai_khoan` | Đăng nhập, phân quyền | `id`, `khachhangid` (null với admin), `email`, `matkhaubam`, `vaitro` (`customer`, `admin`), `taoluc` |
-| `dia_chi` | Địa chỉ giao hàng | `id`, `khachhangid`, `nguoinhan`, `sodienthoai`, `diachi`, `khuvucid` |
-| `don_hang_meta` | Lưu địa chỉ giao tại thời điểm đặt (tách PII) | `donhangid` (PK), `diachigiaohang` |
-| `san_pham_meta` | Hiển thị & nguồn cho RAG | `sanphamid` (PK), `mota`, `hinhanh`, `needs_reindex` (bool), `capnhatluc` |
-| `gio_hang`, `gio_hang_chi_tiet` | Giỏ hàng theo tài khoản | `khachhangid`, `sanphamid`, `soluong` |
-| `tai_lieu_rag` | Chính sách, FAQ | `id`, `tieude`, `loai`, `noidung`, `trangthaiindex`, `capnhatluc` |
-| `hoi_thoai_chat`, `tin_nhan_chat` | Lịch sử và phản hồi chatbot | phiên, `khachhangid` (null nếu vãng lai), vai trò, nội dung, nguồn trích dẫn (`JSONB`), phản hồi |
-| `bao_cao` | Lưu báo cáo & trạng thái job | `id`, `adminid`, `yeucau`, `trangthai` (`queued`, `running`, `done`, `failed`, `refused`, `cancelled`), `noidung` (`JSONB`), `nhatky_sql` (`JSONB`), `xacminh` (`JSONB`), `taoluc`, `hoanthanhluc` |
+| Bảng (`app.*`)                    | Mục đích                                      | Cột chính                                                                                                                                                                                          |
+| :-------------------------------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tai_khoan`                       | Đăng nhập, phân quyền                         | `id`, `khachhangid` (null với admin), `email`, `matkhaubam`, `vaitro` (`customer`, `admin`), `taoluc`                                                                                              |
+| `dia_chi`                         | Địa chỉ giao hàng                             | `id`, `khachhangid`, `nguoinhan`, `sodienthoai`, `diachi`, `khuvucid`                                                                                                                              |
+| `don_hang_meta`                   | Lưu địa chỉ giao tại thời điểm đặt (tách PII) | `donhangid` (PK), `diachigiaohang`                                                                                                                                                                 |
+| `san_pham_meta`                   | Hiển thị & nguồn cho RAG                      | `sanphamid` (PK), `mota`, `hinhanh`, `needs_reindex` (bool), `capnhatluc`                                                                                                                          |
+| `gio_hang`, `gio_hang_chi_tiet`   | Giỏ hàng theo tài khoản                       | `khachhangid`, `sanphamid`, `soluong`                                                                                                                                                              |
+| `tai_lieu_rag`                    | Chính sách, FAQ                               | `id`, `tieude`, `loai`, `noidung`, `trangthaiindex`, `capnhatluc`                                                                                                                                  |
+| `hoi_thoai_chat`, `tin_nhan_chat` | Lịch sử và phản hồi chatbot                   | phiên, `khachhangid` (null nếu vãng lai), vai trò, nội dung, nguồn trích dẫn (`JSONB`), phản hồi                                                                                                   |
+| `bao_cao`                         | Lưu báo cáo & trạng thái job                  | `id`, `adminid`, `yeucau`, `trangthai` (`queued`, `running`, `done`, `failed`, `refused`, `cancelled`), `noidung` (`JSONB`), `nhatky_sql` (`JSONB`), `xacminh` (`JSONB`), `taoluc`, `hoanthanhluc` |
 
 **Seed tài khoản demo:** Cần có script seed sẵn trong `app.tai_khoan` gồm 1 tài khoản `admin` và 1–2 tài khoản `customer` liên kết trực tiếp với các `khachhangid` đã có sẵn lịch sử đơn hàng trong DB seed để kiểm thử ngay U9, U15 và kịch bản demo.
 
@@ -187,8 +193,10 @@ Toàn bộ bảng ứng dụng được đặt trong schema `app` và **không c
 ## 12. Hợp đồng dữ liệu API (Next.js ↔ FastAPI)
 
 ### 12.1 Quy ước chung
+
 - **Headers bắt buộc:** `X-Internal-API-Key`, `X-Request-Id` (UUID), `Content-Type: application/json`.
 - **Định dạng lỗi chuẩn (4xx/5xx):**
+
 ```json
 {
   "error": {
@@ -203,7 +211,8 @@ Toàn bộ bảng ứng dụng được đặt trong schema `app` và **không c
 
 **1) Chat Stream — `POST /internal/v1/rag/chat/stream`**
 
-*Request:*
+_Request:_
+
 ```json
 {
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -211,12 +220,16 @@ Toàn bộ bảng ứng dụng được đặt trong schema `app` và **không c
   "customer_id": 42,
   "history": [
     { "role": "user", "content": "Chính sách đổi trả thế nào?" },
-    { "role": "assistant", "content": "Bạn có thể đổi trả trong vòng 7 ngày..." }
+    {
+      "role": "assistant",
+      "content": "Bạn có thể đổi trả trong vòng 7 ngày..."
+    }
   ]
 }
 ```
 
-*Response (SSE — `text/event-stream`):*
+_Response (SSE — `text/event-stream`):_
+
 ```text
 event: token
 data: {"delta": "Đơn hàng #1024 của bạn hiện đang ở trạng thái **Đang giao hàng**."}
@@ -238,22 +251,25 @@ data: {
 event: done
 data: {"message_id": "msg_9a8b7c", "refused": false, "latency_ms": 1420}
 ```
-*(Nếu lỗi giữa chừng, gửi `event: error` với `{"code": "...", "message": "..."}`).*
+
+_(Nếu lỗi giữa chừng, gửi `event: error` với `{"code": "...", "message": "..."}`)._
 
 **2) Lập chỉ mục lại — `POST /internal/v1/rag/reindex`**
-- *Request:* `{"scope": "all | products | policies | reviews", "target_ids": [15, 16]}`
-- *Response (`202 Accepted`):* `{"task_id": "idx_20261202_001", "status": "queued", "scope": "products"}`
+
+- _Request:_ `{"scope": "all | products | policies | reviews", "target_ids": [15, 16]}`
+- _Response (`202 Accepted`):_ `{"task_id": "idx_20261202_001", "status": "queued", "scope": "products"}`
 
 ### 12.3 Luồng Báo cáo Multi-Agents
 
-| Method | Endpoint | Mục đích |
-| :--- | :--- | :--- |
-| `POST` | `/internal/v1/reports/jobs` | Tạo job mới, trả về `job_id` ngay lập tức (`202 Accepted`) |
-| `GET` | `/internal/v1/reports/jobs/{job_id}/stream` | Stream tiến trình từng agent bằng SSE (hỗ trợ reconnect) |
-| `GET` | `/internal/v1/reports/jobs/{job_id}` | Lấy trạng thái hiện tại + toàn bộ JSON báo cáo |
-| `POST` | `/internal/v1/reports/jobs/{job_id}/cancel` | Đặt cờ hủy job để LangGraph dừng giữa các node |
+| Method | Endpoint                                    | Mục đích                                                   |
+| :----- | :------------------------------------------ | :--------------------------------------------------------- |
+| `POST` | `/internal/v1/reports/jobs`                 | Tạo job mới, trả về `job_id` ngay lập tức (`202 Accepted`) |
+| `GET`  | `/internal/v1/reports/jobs/{job_id}/stream` | Stream tiến trình từng agent bằng SSE (hỗ trợ reconnect)   |
+| `GET`  | `/internal/v1/reports/jobs/{job_id}`        | Lấy trạng thái hiện tại + toàn bộ JSON báo cáo             |
+| `POST` | `/internal/v1/reports/jobs/{job_id}/cancel` | Đặt cờ hủy job để LangGraph dừng giữa các node             |
 
 **1) Tạo job — `POST /internal/v1/reports/jobs`**
+
 ```json
 {
   "report_id": "rpt_8812",
@@ -265,6 +281,7 @@ data: {"message_id": "msg_9a8b7c", "refused": false, "latency_ms": 1420}
 ```
 
 **2) Stream tiến trình — `GET /internal/v1/reports/jobs/{job_id}/stream`**
+
 ```text
 event: step
 data: {
@@ -280,18 +297,28 @@ data: {"job_id": "job_9f12a3", "status": "done | refused | failed | cancelled"}
 ```
 
 **3) Kết quả báo cáo chuẩn — `GET /internal/v1/reports/jobs/{job_id}`**
+
 ```json
 {
   "job_id": "job_9f12a3",
   "report_id": "rpt_8812",
   "status": "done",
-  "data_coverage": { "min_order_date": "2025-11-13", "max_order_date": "2026-12-01" },
+  "data_coverage": {
+    "min_order_date": "2025-11-13",
+    "max_order_date": "2026-12-01"
+  },
   "refusal": null,
   "report": {
     "title": "Báo cáo Doanh thu và Hiệu suất Vận chuyển Quý 3/2026",
     "executive_summary": "Tổng doanh thu đạt 1,45 tỷ VNĐ (không tính đơn đã hủy), tỷ lệ giao đúng hạn đạt 91,4%.",
     "kpis": [
-      { "label": "Tổng doanh thu", "value": 1450000000, "format": "currency_vnd | number | percent | rating", "delta_percent": 12.5, "note": "Loại trừ đơn Đã hủy" }
+      {
+        "label": "Tổng doanh thu",
+        "value": 1450000000,
+        "format": "currency_vnd | number | percent | rating",
+        "delta_percent": 12.5,
+        "note": "Loại trừ đơn Đã hủy"
+      }
     ],
     "sections": [
       {
@@ -303,7 +330,11 @@ data: {"job_id": "job_9f12a3", "status": "done | refused | failed | cancelled"}
             "title": "Chi tiết doanh thu theo tháng",
             "columns": [
               { "key": "month", "label": "Tháng", "format": "text" },
-              { "key": "revenue", "label": "Doanh thu", "format": "currency_vnd" }
+              {
+                "key": "revenue",
+                "label": "Doanh thu",
+                "format": "currency_vnd"
+              }
             ],
             "rows": [{ "month": "2026-07", "revenue": 420000000 }]
           }
@@ -313,16 +344,30 @@ data: {"job_id": "job_9f12a3", "status": "done | refused | failed | cancelled"}
             "type": "bar | line | pie",
             "title": "Doanh thu theo tháng (VNĐ)",
             "x_key": "month",
-            "series": [{ "key": "revenue", "label": "Doanh thu", "format": "currency_vnd" }],
+            "series": [
+              {
+                "key": "revenue",
+                "label": "Doanh thu",
+                "format": "currency_vnd"
+              }
+            ],
             "data": [{ "month": "2026-07", "revenue": 420000000 }]
           }
         ]
       }
     ],
-    "limitations": ["Không tính được COGS chính xác từng đơn do schema không liên kết lô nhập hàng."]
+    "limitations": [
+      "Không tính được COGS chính xác từng đơn do schema không liên kết lô nhập hàng."
+    ]
   },
   "sql_logs": [
-    { "step_name": "monthly_revenue", "purpose": "Tính doanh thu theo tháng", "sql": "SELECT ...", "row_count": 3, "execution_ms": 18 }
+    {
+      "step_name": "monthly_revenue",
+      "purpose": "Tính doanh thu theo tháng",
+      "sql": "SELECT ...",
+      "row_count": 3,
+      "execution_ms": 18
+    }
   ],
   "verification": {
     "status": "verified | warning | failed",
@@ -335,12 +380,16 @@ data: {"job_id": "job_9f12a3", "status": "done | refused | failed | cancelled"}
 ```
 
 **4) Trường hợp từ chối có lý do (`status: "refused"`):**
+
 ```json
 {
   "job_id": "job_7c21b0",
   "report_id": "rpt_8813",
   "status": "refused",
-  "data_coverage": { "min_order_date": "2025-11-13", "max_order_date": "2026-12-01" },
+  "data_coverage": {
+    "min_order_date": "2025-11-13",
+    "max_order_date": "2026-12-01"
+  },
   "refusal": {
     "reason_code": "MISSING_TRAFFIC_DATA | MISSING_ROI_DEFINITION | MISSING_COGS_LINK | OUT_OF_DATE_RANGE",
     "message": "Không thể tính ROI khuyến mãi vì DB chỉ lưu sotiengiam, chưa có chi phí chiến dịch và công thức quy đổi.",
