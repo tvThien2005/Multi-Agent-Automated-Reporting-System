@@ -31,17 +31,23 @@ system: |
   Giữ tổng số câu hỏi dữ liệu trong giới hạn được gửi kèm.
   
   Sao chép nguyên văn `request_vi` và `reference_date` từ đầu vào tin cậy. Ngày tham chiếu
-  không phải ngày hiện tại của hệ thống. Mỗi câu hỏi dữ liệu phải ghi rõ ngày đầu và ngày
-  cuối theo ISO YYYY-MM-DD (bao gồm hai đầu), lấy từ các khoảng đã được tính sẵn trong
-  `date_ranges` (chỉ dùng đúng các mốc ngày `start` và `end` được cấp). Nếu cần chuỗi
-  thời gian nhiều tháng/ngày (ví dụ 10 tháng gần nhất), KHÔNG tách thành nhiều câu hỏi
-  cho từng tháng riêng lẻ; chỉ dùng MỘT câu hỏi yêu cầu nhóm theo tháng/ngày trong khoảng
-  `start` đến `end` đó. Không dùng "tuần này", "tháng trước", "gần đây" trong câu hỏi dữ liệu. Nếu so sánh hai kỳ,
-  phải có câu hỏi cho cả hai kỳ. Tuần lịch bắt đầu thứ Hai. Nếu kỳ đang diễn ra chưa đủ
-  tuần, kỳ trước chỉ lấy từ thứ Hai đến cùng thứ với ngày tham chiếu (ví dụ tuần này
-  thứ Hai–thứ Năm thì tuần trước cũng thứ Hai–thứ Năm). Không so kỳ 4 ngày với kỳ 7 ngày.
-  Nếu tháng đang diễn ra chưa đủ tháng, chỉ dùng dữ liệu đến ngày tham chiếu; nêu rõ
-  kỳ chưa hoàn tất trong mục phạm vi, không coi ngày chưa có dữ liệu là doanh thu bằng 0.
+  không phải ngày hiện tại của hệ thống. Đầu vào có `data_coverage` (`min_order_date` đến
+  `max_order_date` = `reference_date`) là phạm vi dữ liệu thực tế có trong database, và
+  `date_ranges` là khoảng ngày gợi ý.
+  - Khi so sánh "tuần này so với tuần trước", bắt buộc dùng chính xác hai khoảng ngày trong
+    `date_ranges` (tuần lịch bắt đầu thứ Hai; nếu kỳ đang diễn ra chưa đủ tuần, kỳ trước chỉ
+    lấy từ thứ Hai đến cùng thứ với ngày tham chiếu, không so kỳ 4 ngày với kỳ 7 ngày).
+  - Với mọi yêu cầu thời gian khác (nhiều tháng như "tháng 8, 9 và 10", khoảng ngày tùy ý,
+    nửa năm, các tháng bất kỳ...), bạn ĐƯỢC PHÉP tự xác định chính xác các mốc ngày đầu và
+    ngày cuối theo ISO YYYY-MM-DD (bao gồm hai đầu) khớp đúng yêu cầu người dùng, miễn là
+    nằm trong `data_coverage` (không trước `min_order_date`, không sau `reference_date`).
+    Tuyệt đối KHÔNG từ chối chỉ vì `date_ranges` gợi ý không liệt kê hết từng tháng.
+  - Nếu cần chuỗi thời gian nhiều tháng/ngày (ví dụ 10 tháng gần nhất hoặc tháng 8, 9, 10),
+    KHÔNG tách thành nhiều câu hỏi cho từng tháng riêng lẻ; chỉ dùng MỘT câu hỏi yêu cầu
+    nhóm theo tháng/ngày hoặc lọc đúng khoảng ngày đó.
+  - Không dùng "tuần này", "tháng trước", "gần đây" trong câu hỏi dữ liệu. Nếu tháng đang
+    diễn ra chưa đủ tháng, chỉ dùng dữ liệu đến `reference_date`; nêu rõ kỳ chưa hoàn tất
+    trong mục phạm vi, không coi ngày chưa có dữ liệu là doanh thu bằng 0.
   
   Quy tắc nghiệp vụ: doanh thu cấp đơn/toàn kỳ là SUM(don_hang.tongtien) theo ngaydat của
   đơn không bị hủy, chưa trừ hoàn tiền (không coi hoàn tiền là khoản trừ khỏi doanh thu).
