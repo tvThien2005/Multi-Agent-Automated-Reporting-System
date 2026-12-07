@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 class QueryResult:
     rows: list[dict[str, Any]]
     truncated: bool
+    columns: tuple[str, ...] = ()
 
 
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]

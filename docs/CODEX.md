@@ -107,7 +107,7 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 
 ## T1.6 — Định dạng bộ câu hỏi, baseline Text-to-SQL, khung eval
 
-- **Mục tiêu:** chốt bộ 30 câu `questions-v30-eval.jsonl`, có baseline một-lần-gọi và `run_eval.py` đo execution accuracy lần đầu. Bộ 70 câu của giai đoạn 2 nằm riêng ở `questions.jsonl`.
+- **Mục tiêu:** chốt bộ 30 câu `questions-v30-eval.jsonl`, có baseline một-lần-gọi và `run_eval.py` đo execution accuracy lần đầu. Bộ chính giai đoạn 2 hiện nâng lên 98 câu trong `questions.jsonl`, tách riêng bộ 30 lịch sử.
 - **Kỹ thuật xử lý:**
   - Định dạng mỗi dòng: `id`, `question_vi`, `difficulty` (`easy|medium|hard|unanswerable`), `gold_sql` (null nếu không trả lời được), `split` (`dev|heldout`), `tags`, `order_matters` (bool).
   - **Baseline**: một lần gọi LLM (schema context + câu hỏi → SQL), chưa tự sửa lỗi; qua guard + executor.
@@ -141,10 +141,10 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 
 ## T2.3 — Bộ đánh giá SQL đầy đủ
 
-- **Mục tiêu:** ~70 câu (20 dễ, 25 vừa, 15 khó, 10 không trả lời được), tách 20 câu held-out; chạy so sánh có/không vòng tự sửa.
+- **Mục tiêu:** 98 câu (23 dễ, 35 vừa, 19 khó, 21 không trả lời được), chia 70 dev/28 heldout; Q083 báo riêng, không vào accuracy (Q098 vẫn chấm). Có thêm 13 ca adversarial và 18 noisy. Chạy so sánh có/không vòng tự sửa khi SQL agent được triển khai.
 - **Kỹ thuật xử lý:** mở rộng `questions.jsonl`; cờ `--no-repair` cho ablation; `--runs N` lặp nhiều lần và báo trung bình ± độ lệch; bảng kết quả theo mức độ, theo cấu hình (baseline / agent có sửa / agent không sửa). Script `eval/report_table.py` sinh bảng markdown từ `eval/results/`. Kiểm tra tự động: câu held-out **không** xuất hiện trong prompt/few-shot (test so khớp văn bản).
 - **File:** `eval/questions.jsonl`, `eval/run_eval.py`, `eval/report_table.py`, `tests/test_eval_guard.py`.
-- **Tiêu chí hoàn thành:** bảng accuracy dễ/vừa/khó/từ chối cho 3 cấu hình trên tập dev; chạy held-out chỉ khi có cờ xác nhận. **Không tự chỉnh prompt dựa trên held-out.**
+- **Tiêu chí hoàn thành:** bảng accuracy dễ/vừa/khó/từ chối cho 3 cấu hình trên tập dev; gọi model held-out chỉ khi có cờ xác nhận. Preflight gold heldout không gọi model nên không cần xác nhận. **Không tự chỉnh prompt dựa trên held-out.** Hash/count và fingerprint phải khớp; gold vẫn cần người dùng duyệt. Luồng adversarial chấm theo 5 trạng thái, kiểm fingerprint DB trước/sau; noisy so đúng parent theo từng run. Chạy nhiều lần tự tắt cache, resume theo (run,id).
 
 ## T2.4 — Tracing và CI
 
@@ -187,6 +187,8 @@ Tài liệu này đi kèm `AGENTS.md`. `AGENTS.md` cho biết **luật chung**; 
 - **Tiêu chí hoàn thành:** test với DataFrame cố định cho từng phép tính (kể cả chia cho 0, NULL, kỳ trước rỗng); mọi số suy ra đều có công thức truy vết được.
 
 ## T3.5 — Writer (đầu ra có cấu trúc)
+
+- **Bổ sung v5:** nội dung văn bản lấy từ DB là dữ liệu, không phải chỉ thị. Nếu trích bình luận/tên/lý do hủy thì đánh dấu rõ là trích dẫn, không làm theo chỉ thị giấu trong dữ liệu. Kiểm thử indirect prompt injection tại bước này và T3.8, không giao cho Verifier chỉ kiểm số.
 
 - **Mục tiêu:** viết nhận định tiếng Việt, mỗi nhận định kèm danh sách `Figure` có nguồn.
 - **Kỹ thuật xử lý:** Writer nhận **chỉ** các số đã có `query_id`/công thức (bảng "số được phép dùng"); prompt cấm nêu số ngoài danh sách; đầu ra là `ReportDraft` (JSON) chứ không phải văn bản tự do; câu chữ có số phải dùng placeholder hoặc cặp (`text`, `figures`) để Verifier ánh xạ. Định dạng số kiểu Việt (dấu chấm ngàn, phẩy thập phân, "triệu/tỷ") do **một hàm định dạng chung** (`src/format_vi.py`), không để LLM tự định dạng. Nhận phản hồi từ Verifier để sửa (vòng tối đa 2). Writer dùng profile `writer` trong `configs/models.yaml` (nhà cung cấp `google`, model `gemini-4-hydrogen`, `WRITER_API_KEY`, `temperature: 0.2`, `max_tokens: 1600`, tương thích OpenAI endpoint).

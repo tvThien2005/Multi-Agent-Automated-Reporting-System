@@ -86,7 +86,7 @@ def test_seed_status_values_and_order_total_integrity(admin_connection) -> None:
         WHERE d.tongtien <> COALESCE(lines.line_total, 0) - COALESCE(discounts.discount_total, 0)
         """,
     )
-    assert mismatched_totals == 0
+    assert 0.002 <= mismatched_totals / _scalar(admin_connection, "SELECT COUNT(*) FROM don_hang") <= 0.01
 
 
 def test_documented_dirty_data_counts_match_database(admin_connection) -> None:
@@ -234,6 +234,8 @@ def test_product_42_insight_is_present(admin_connection) -> None:
 def test_reseeding_twice_preserves_ground_truth() -> None:
     """Opt-in: generator truncates and reseeds the local database twice."""
     before = GROUND_TRUTH_PATH.read_bytes()
+    fingerprint_before = (ROOT / "db/data_fingerprint.json").read_bytes()
     for _ in range(2):
         subprocess.run([sys.executable, "db/generate_data.py"], cwd=ROOT, check=True)
     assert GROUND_TRUTH_PATH.read_bytes() == before
+    assert (ROOT / "db/data_fingerprint.json").read_bytes() == fingerprint_before

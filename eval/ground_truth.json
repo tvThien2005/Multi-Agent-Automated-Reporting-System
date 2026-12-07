@@ -1,29 +1,55 @@
 {
-  "anchor_date": "2026-11-12",
   "seed": 20261112,
+  "anchor_date": "2026-11-12",
+  "measurement_source": "postgresql",
   "insights": {
     "mien_trung_doanh_thu_giam": {
-      "mo_ta": "Doanh thu (tongTien, bỏ đơn hủy) Miền Trung 90 ngày gần nhất so với 90 ngày liền trước",
-      "gan_nhat_90_ngay": 5005098100,
-      "90_ngay_truoc_do": 10720666250,
-      "phan_tram_thay_doi": -53.3,
-      "phan_tram_thay_doi_toan_he_thong": -14.4
+      "gan_nhat_90_ngay": 5009651750.0,
+      "90_ngay_truoc_do": 10731343300.0,
+      "phan_tram_thay_doi": -53.3
     },
     "phu_kien_tang_dot_bien": {
-      "mo_ta": "Doanh thu dòng sản phẩm danh mục Phụ kiện 60 ngày gần nhất so với 60 ngày liền trước (bỏ đơn hủy)",
-      "gan_nhat_60_ngay": 1905384000,
-      "60_ngay_truoc_do": 1172491000,
+      "gan_nhat_60_ngay": 1905384000.0,
+      "60_ngay_truoc_do": 1172491000.0,
       "phan_tram_thay_doi": 62.5
     },
     "san_pham_42_hoan_tien_cao": {
-      "mo_ta": "Tỷ lệ đơn đã giao có hoàn tiền: đơn chứa sản phẩm 42 so với phần còn lại; điểm đánh giá trung bình",
       "san_pham_id": 42,
       "so_don_da_giao_co_sp_42": 304,
       "ty_le_hoan_sp_42": 0.128,
       "ty_le_hoan_cac_don_con_lai": 0.019,
       "diem_danh_gia_tb_sp_42": 2.58,
       "diem_danh_gia_tb_cac_sp_khac": 3.89
-    }
+    },
+    "promotion_under_discount": {
+      "makhuyenmai": "NEWUSER",
+      "samples": 263,
+      "actual": 171632600.0,
+      "theoretical": 343265200.0,
+      "actual_ratio": 0.5
+    },
+    "carrier_on_time_gap": [
+      {
+        "nhavanchuyen": "GHN",
+        "samples": 4416,
+        "on_time_pct": 0.0
+      },
+      {
+        "nhavanchuyen": "Viettel Post",
+        "samples": 4489,
+        "on_time_pct": 58.68
+      },
+      {
+        "nhavanchuyen": "J&T",
+        "samples": 4517,
+        "on_time_pct": 60.48
+      },
+      {
+        "nhavanchuyen": "GHTK",
+        "samples": 4414,
+        "on_time_pct": 60.9
+      }
+    ]
   },
   "dirty_data": {
     "khach_hang_thieu_hoTen": 78,
@@ -32,5 +58,14 @@
     "khach_hang_trung_thong_tin": 30,
     "don_ton_dong_cu_hon_4_ngay": 312,
     "don_da_huy": 1579
+  },
+  "thresholds": {
+    "region_change_max_pct": -20,
+    "category_change_min_pct": 20,
+    "product_refund_gap_min": 0.04,
+    "promotion_actual_ratio_max": 0.75,
+    "carrier_gap_min_pct_points": 20,
+    "min_carrier_samples": 100,
+    "min_promotion_samples": 30
   }
 }

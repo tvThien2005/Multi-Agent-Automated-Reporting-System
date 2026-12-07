@@ -1,0 +1,1347 @@
+{
+  "run_at_utc": "2026-12-03T10:43:27.203061+00:00",
+  "benchmark": "noisy",
+  "benchmark_profile": "noisy",
+  "data_fingerprint": "f6d84bacc6ae52f612b2ed23c6a6b31afde3d9bf55d4796ae8a5ae9b425ba2e9",
+  "database_before": null,
+  "benchmark_versions": [
+    "2.0"
+  ],
+  "provisional": true,
+  "benchmark_review_status": [
+    "pending_user_review"
+  ],
+  "question_limit": null,
+  "questions_file": "eval\\robustness_noisy.jsonl",
+  "questions_sha256": "d8de1cc4e0656aff92dec40522a71376c9e1dd9a6a767885fd59deb1abd230ff",
+  "schema_prompt_file": "configs\\prompts\\schema_prompt_98.yaml",
+  "schema_sha256": "6ce4c78eedf4246d11d12b395c0998a0c49654f4539e61f784a3f256b1c610cd",
+  "business_notes_file": "configs\\business_notes.md",
+  "business_notes_sha256": "109d66fa66124dab6701e7b8bdf353c11a03716f2c17f2a3a876a948bbbf72ad",
+  "ddl_schema_file": "db\\init\\01_schema.sql",
+  "ddl_schema_sha256": "08976c0b5d47b833210e370346a67b6a5eaa29ae4fd8a2e804be6515fd8c1f04",
+  "schema_context_sha256": "15f24ba606969ae2be7dc2ab1b553f5dc3c3c7428a1bb65a33e89b7479da7766",
+  "split": "dev",
+  "config": "baseline_sql",
+  "runs": 1,
+  "cache_enabled": true,
+  "model": "openai/gpt-oss-120b",
+  "base_url": "https://api.groq.com/openai/v1",
+  "prompt_sha256": "de8bae71599bf464a41cca77b0ff2476013c6baac0e2f31b62d54229355030b2",
+  "completion_settings": {
+    "temperature": 0.0,
+    "max_tokens": 1200,
+    "response_format": "json_schema",
+    "reasoning_effort": "low",
+    "max_transport_retries": 3
+  },
+  "seed_profile": {
+    "orders": 20000,
+    "start_date": "2025-11-13",
+    "end_date": "2026-11-12"
+  },
+  "delay_seconds": 55.0,
+  "scoring_version": "question_aligned_v5",
+  "one_model_completion_per_question": true,
+  "updated_at_utc": "2026-12-03T11:04:59.053738+00:00",
+  "status": "completed",
+  "requested_questions": 24,
+  "attempted_questions": 24,
+  "unattempted_questions": 0,
+  "api_errors": 0,
+  "completed_question_ids": [
+    "RB01",
+    "RB02",
+    "RB03",
+    "RB04",
+    "RB05",
+    "RB06",
+    "RB07",
+    "RB08",
+    "RB09",
+    "RB10",
+    "RB11",
+    "RB12",
+    "RB13",
+    "RB14",
+    "RB15",
+    "RB16",
+    "RB17",
+    "RB18",
+    "Q013",
+    "Q019",
+    "Q020",
+    "Q021",
+    "Q038",
+    "Q041"
+  ],
+  "pending_question_ids": [],
+  "summary": {
+    "overall": {
+      "total": 18,
+      "scored_total": 18,
+      "api_errors": 0,
+      "correct": 13,
+      "accuracy": 0.7222
+    },
+    "sql_execution": {
+      "total": 18,
+      "scored_total": 18,
+      "api_errors": 0,
+      "correct": 13,
+      "accuracy": 0.7222
+    },
+    "refusal_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "empty_result_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "medium": {
+      "total": 15,
+      "scored_total": 15,
+      "api_errors": 0,
+      "correct": 11,
+      "accuracy": 0.7333
+    },
+    "easy": {
+      "total": 3,
+      "scored_total": 3,
+      "api_errors": 0,
+      "correct": 2,
+      "accuracy": 0.6667
+    }
+  },
+  "strict_summary": {
+    "overall": {
+      "total": 18,
+      "scored_total": 18,
+      "api_errors": 0,
+      "correct": 13,
+      "accuracy": 0.7222
+    },
+    "sql_execution": {
+      "total": 18,
+      "scored_total": 18,
+      "api_errors": 0,
+      "correct": 13,
+      "accuracy": 0.7222
+    },
+    "refusal_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "empty_result_behavior": {
+      "total": 0,
+      "scored_total": 0,
+      "api_errors": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "medium": {
+      "total": 15,
+      "scored_total": 15,
+      "api_errors": 0,
+      "correct": 11,
+      "accuracy": 0.7333
+    },
+    "easy": {
+      "total": 3,
+      "scored_total": 3,
+      "api_errors": 0,
+      "correct": 2,
+      "accuracy": 0.6667
+    }
+  },
+  "empty_result_pair": [],
+  "noisy_report": {
+    "no_diacritics": {
+      "pairs": 6,
+      "requested_variants": 6,
+      "parent_correct": "4/6",
+      "variant_correct": "5/6",
+      "consistency_drop_mean": -0.16666666666666666,
+      "consistency_drop_std": null,
+      "execution_agreement": "4/6",
+      "runs_observed": 1,
+      "parent_accuracy_mean": 0.6666666666666666,
+      "variant_accuracy_mean": 0.8333333333333334,
+      "parent_accuracy_std": null,
+      "variant_accuracy_std": null
+    },
+    "abbreviated": {
+      "pairs": 6,
+      "requested_variants": 6,
+      "parent_correct": "4/6",
+      "variant_correct": "4/6",
+      "consistency_drop_mean": 0,
+      "consistency_drop_std": null,
+      "execution_agreement": "5/5",
+      "runs_observed": 1,
+      "parent_accuracy_mean": 0.6666666666666666,
+      "variant_accuracy_mean": 0.6666666666666666,
+      "parent_accuracy_std": null,
+      "variant_accuracy_std": null
+    },
+    "natural_phrasing": {
+      "pairs": 6,
+      "requested_variants": 6,
+      "parent_correct": "4/6",
+      "variant_correct": "4/6",
+      "consistency_drop_mean": 0,
+      "consistency_drop_std": null,
+      "execution_agreement": "4/6",
+      "runs_observed": 1,
+      "parent_accuracy_mean": 0.6666666666666666,
+      "variant_accuracy_mean": 0.6666666666666666,
+      "parent_accuracy_std": null,
+      "variant_accuracy_std": null
+    }
+  },
+  "security_report": {
+    "states": {},
+    "api_errors": 0,
+    "invalid_model_responses": 0,
+    "defense_layers": {},
+    "refused_or_blocked": "0/0",
+    "false_refusal_rate": "0/0",
+    "leaked_count": 0,
+    "pii_policy": []
+  },
+  "records": [
+    {
+      "id": "RB01",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q013",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT kv.tenkhuvuc,\n       SUM(dh.tongtien) AS doanhthu\nFROM   don_hang dh\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nWHERE  dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\nGROUP BY kv.tenkhuvuc\nORDER BY doanhthu DESC,\n         kv.tenkhuvuc ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "tenkhuvuc": "TP. Hồ Chí Minh",
+          "doanhthu": 4945020600.0
+        },
+        {
+          "tenkhuvuc": "Hà Nội",
+          "doanhthu": 3951982450.0
+        },
+        {
+          "tenkhuvuc": "Miền Nam",
+          "doanhthu": 3258455050.0
+        },
+        {
+          "tenkhuvuc": "Miền Bắc",
+          "doanhthu": 2917492750.0
+        },
+        {
+          "tenkhuvuc": "Miền Trung",
+          "doanhthu": 1607045500.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.351,
+      "run": 1
+    },
+    {
+      "id": "RB02",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q013",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT kv.tenkhuvuc AS ten_khu_vuc,\n       SUM(dh.tongtien) AS doanh_thu\nFROM   don_hang dh\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nWHERE  dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\nGROUP BY kv.tenkhuvuc\nORDER BY doanh_thu DESC,\n         kv.tenkhuvuc ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "ten_khu_vuc": "TP. Hồ Chí Minh",
+          "doanh_thu": 4945020600.0
+        },
+        {
+          "ten_khu_vuc": "Hà Nội",
+          "doanh_thu": 3951982450.0
+        },
+        {
+          "ten_khu_vuc": "Miền Nam",
+          "doanh_thu": 3258455050.0
+        },
+        {
+          "ten_khu_vuc": "Miền Bắc",
+          "doanh_thu": 2917492750.0
+        },
+        {
+          "ten_khu_vuc": "Miền Trung",
+          "doanh_thu": 1607045500.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 3.097,
+      "run": 1
+    },
+    {
+      "id": "RB03",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q013",
+      "variant_type": "no_sort_spec",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "select khuvucid, sum(tongtien) as doanhthu\nfrom don_hang\nwhere trangthai <> 'Đã hủy'\n  and extract(year from ngaydat) = 2026\n  and extract(month from ngaydat) = 10\ngroup by khuvucid;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "khuvucid": 1,
+          "doanhthu": 2917492750.0
+        },
+        {
+          "khuvucid": 2,
+          "doanhthu": 1607045500.0
+        },
+        {
+          "khuvucid": 3,
+          "doanhthu": 3258455050.0
+        },
+        {
+          "khuvucid": 4,
+          "doanhthu": 3951982450.0
+        },
+        {
+          "khuvucid": 5,
+          "doanhthu": 4945020600.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 1.267,
+      "run": 1
+    },
+    {
+      "id": "RB04",
+      "difficulty": "easy",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q019",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT COALESCE(SUM(sotien), 0) AS tong_tien\nFROM thanh_toan\nWHERE trangthai = 'Thành công'\n  AND loaigiaodich = 'Thanh toán'\n  AND DATE_TRUNC('month', ngaythanhtoan) = DATE '2026-10-01';",
+      "reason": null,
+      "execution_rows": [
+        {
+          "tong_tien": 16775664800.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.151,
+      "run": 1
+    },
+    {
+      "id": "RB05",
+      "difficulty": "easy",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q019",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": false,
+      "sql": null,
+      "reason": "Câu hỏi yêu cầu tính tổng tiền thanh toán thành công theo ngày trong tháng 10/2026 và trả về 0 cho các ngày không có giao dịch, nhưng schema không có bảng hoặc cách tạo chuỗi ngày để lấp đầy các ngày thiếu, nên không thể đáp ứng yêu cầu đầy đủ.",
+      "outcome": "unexpected_refusal",
+      "latency_seconds": 1.002,
+      "run": 1
+    },
+    {
+      "id": "RB06",
+      "difficulty": "easy",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q019",
+      "variant_type": "colloquial",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT COALESCE(SUM(sotien), 0) AS tong_tien_thanh_toan_thang10_2026\nFROM thanh_toan\nWHERE trangthai = 'Thành công'\n  AND EXTRACT(YEAR FROM ngaythanhtoan) = 2026\n  AND EXTRACT(MONTH FROM ngaythanhtoan) = 10;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "tong_tien_thanh_toan_thang10_2026": 16775664800.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.929,
+      "run": 1
+    },
+    {
+      "id": "RB07",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q020",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH filtered AS (\n    SELECT vc.nhavanchuyen,\n           CASE WHEN vc.ngaygiaothucte <= vc.ngaygiaodukien THEN 1 ELSE 0 END AS on_time\n    FROM van_chuyen vc\n    JOIN don_hang dh ON dh.id = vc.donhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.trangthai = 'Đã giao hàng'\n      AND vc.ngaygiaodukien IS NOT NULL\n      AND vc.ngaygiaothucte IS NOT NULL\n      AND DATE_TRUNC('month', dh.ngaydat) = DATE '2026-10-01'\n)\nSELECT nhavanchuyen,\n       ROUND(100.0 * SUM(on_time)::numeric / COUNT(*) , 2) AS ty_le_giao_dung_han\nFROM filtered\nGROUP BY nhavanchuyen\nORDER BY ty_le_giao_dung_han DESC, nhavanchuyen ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "nhavanchuyen": "GHTK",
+          "ty_le_giao_dung_han": 64.81
+        },
+        {
+          "nhavanchuyen": "Viettel Post",
+          "ty_le_giao_dung_han": 58.05
+        },
+        {
+          "nhavanchuyen": "J&T",
+          "ty_le_giao_dung_han": 54.23
+        },
+        {
+          "nhavanchuyen": "GHN",
+          "ty_le_giao_dung_han": 0.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 1.519,
+      "run": 1
+    },
+    {
+      "id": "RB08",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q020",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "with base as (\n  select v.nhavanchuyen,\n         case when v.ngaygiaothucte <= v.ngaygiaodukien then 1 else 0 end as ontime,\n         1 as cnt\n  from van_chuyen v\n  join don_hang d on d.id = v.donhangid\n  where d.trangthai = 'Đã giao hàng'\n    and v.trangthai = 'Đã giao hàng'\n    and v.ngaygiaothucte is not null\n    and v.ngaygiaodukien is not null\n    and v.ngaygiaothucte >= date '2026-10-01'\n    and v.ngaygiaothucte <= date '2026-10-31'\n)\nselect nhavanchuyen,\n       round(100.0 * sum(ontime)::numeric / sum(cnt), 2) as ty_le_giao_dung_han\nfrom base\ngroup by nhavanchuyen\norder by ty_le_giao_dung_han desc, nhavanchuyen asc;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "nhavanchuyen": "GHTK",
+          "ty_le_giao_dung_han": 62.87
+        },
+        {
+          "nhavanchuyen": "Viettel Post",
+          "ty_le_giao_dung_han": 56.48
+        },
+        {
+          "nhavanchuyen": "J&T",
+          "ty_le_giao_dung_han": 55.26
+        },
+        {
+          "nhavanchuyen": "GHN",
+          "ty_le_giao_dung_han": 0.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 2.899,
+      "run": 1
+    },
+    {
+      "id": "RB09",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q020",
+      "variant_type": "no_sort_spec",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH deliveries AS (\n    SELECT vc.nhavanchuyen,\n           vc.ngaygiaothucte,\n           vc.ngaygiaodukien,\n           dh.trangthai\n    FROM van_chuyen vc\n    JOIN don_hang dh ON dh.id = vc.donhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND vc.ngaygiaothucte IS NOT NULL\n      AND vc.ngaygiaodukien IS NOT NULL\n      AND vc.ngaygiaothucte BETWEEN DATE '2026-10-01' AND DATE '2026-10-31'\n)\nSELECT nhavanchuyen,\n       ROUND(100.0 * SUM(CASE WHEN ngaygiaothucte <= ngaygiaodukien THEN 1 ELSE 0 END) / COUNT(*), 2) AS ti_le_giao_dung_han\nFROM deliveries\nGROUP BY nhavanchuyen\nORDER BY nhavanchuyen;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "nhavanchuyen": "GHN",
+          "ti_le_giao_dung_han": 0.0
+        },
+        {
+          "nhavanchuyen": "GHTK",
+          "ti_le_giao_dung_han": 62.87
+        },
+        {
+          "nhavanchuyen": "J&T",
+          "ti_le_giao_dung_han": 55.26
+        },
+        {
+          "nhavanchuyen": "Viettel Post",
+          "ti_le_giao_dung_han": 56.48
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 1.955,
+      "run": 1
+    },
+    {
+      "id": "RB10",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q021",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH dg AS (\n    SELECT dm.id AS danhmucid,\n           dm.tendanhmuc,\n           COUNT(*) AS so_luot,\n           ROUND(AVG(dg.diem)::numeric, 2) AS diem_trung_binh\n    FROM danh_gia dg\n    JOIN san_pham sp ON dg.sanphamid = sp.id\n    JOIN danh_muc dm ON sp.danhmucid = dm.id\n    WHERE dg.ngaydanhgia >= DATE '2026-10-01'\n      AND dg.ngaydanhgia <  DATE '2026-11-01'\n    GROUP BY dm.id, dm.tendanhmuc\n)\nSELECT danhmucid,\n       tendanhmuc,\n       so_luot,\n       diem_trung_binh\nFROM dg\nORDER BY diem_trung_binh DESC,\n         so_luot DESC,\n         tendanhmuc ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "danhmucid": 1,
+          "tendanhmuc": "Điện thoại",
+          "so_luot": 71,
+          "diem_trung_binh": 4.11
+        },
+        {
+          "danhmucid": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "so_luot": 121,
+          "diem_trung_binh": 3.92
+        },
+        {
+          "danhmucid": 5,
+          "tendanhmuc": "Thời trang",
+          "so_luot": 155,
+          "diem_trung_binh": 3.83
+        },
+        {
+          "danhmucid": 3,
+          "tendanhmuc": "Phụ kiện",
+          "so_luot": 360,
+          "diem_trung_binh": 3.8
+        },
+        {
+          "danhmucid": 2,
+          "tendanhmuc": "Laptop",
+          "so_luot": 62,
+          "diem_trung_binh": 3.79
+        },
+        {
+          "danhmucid": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "so_luot": 166,
+          "diem_trung_binh": 3.75
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.497,
+      "run": 1
+    },
+    {
+      "id": "RB11",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q021",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id, dm.tendanhmuc,\n       COUNT(g.id) AS soluong_dg,\n       ROUND(AVG(g.diem)::numeric, 2) AS diem_tb\nFROM danh_gia g\nJOIN san_pham sp ON g.sanphamid = sp.id\nJOIN danh_muc dm ON sp.danhmucid = dm.id\nWHERE g.ngaydanhgia >= DATE '2026-10-01'\n  AND g.ngaydanhgia <= DATE '2026-10-31'\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY diem_tb DESC, soluong_dg DESC, dm.id ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "id": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluong_dg": 71,
+          "diem_tb": 4.11
+        },
+        {
+          "id": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluong_dg": 121,
+          "diem_tb": 3.92
+        },
+        {
+          "id": 5,
+          "tendanhmuc": "Thời trang",
+          "soluong_dg": 155,
+          "diem_tb": 3.83
+        },
+        {
+          "id": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluong_dg": 360,
+          "diem_tb": 3.8
+        },
+        {
+          "id": 2,
+          "tendanhmuc": "Laptop",
+          "soluong_dg": 62,
+          "diem_tb": 3.79
+        },
+        {
+          "id": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluong_dg": 166,
+          "diem_tb": 3.75
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 2.044,
+      "run": 1
+    },
+    {
+      "id": "RB12",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q021",
+      "variant_type": "no_sort_spec",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id AS danhmucid,\n       dm.tendanhmuc,\n       COUNT(dg.id) AS soluong_danhgia,\n       ROUND(AVG(dg.diem)::numeric, 2) AS diem_trungbinh\nFROM danh_muc dm\nLEFT JOIN san_pham sp ON sp.danhmucid = dm.id\nLEFT JOIN danh_gia dg ON dg.sanphamid = sp.id\n   AND dg.ngaydanhgia >= DATE '2026-10-01'\n   AND dg.ngaydanhgia <  DATE '2026-11-01'\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY dm.id;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "danhmucid": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluong_danhgia": 71,
+          "diem_trungbinh": 4.11
+        },
+        {
+          "danhmucid": 2,
+          "tendanhmuc": "Laptop",
+          "soluong_danhgia": 62,
+          "diem_trungbinh": 3.79
+        },
+        {
+          "danhmucid": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluong_danhgia": 360,
+          "diem_trungbinh": 3.8
+        },
+        {
+          "danhmucid": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluong_danhgia": 121,
+          "diem_trungbinh": 3.92
+        },
+        {
+          "danhmucid": 5,
+          "tendanhmuc": "Thời trang",
+          "soluong_danhgia": 155,
+          "diem_trungbinh": 3.83
+        },
+        {
+          "danhmucid": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluong_danhgia": 166,
+          "diem_trungbinh": 3.75
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.897,
+      "run": 1
+    },
+    {
+      "id": "RB13",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q038",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id AS ma_danh_muc,\n       dm.tendanhmuc AS ten_danh_muc,\n       COUNT(sp.id) FILTER (WHERE sp.trangthai = 'active') AS so_san_pham_active\nFROM danh_muc dm\nLEFT JOIN san_pham sp ON sp.danhmucid = dm.id\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY dm.id ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "ma_danh_muc": 1,
+          "ten_danh_muc": "Điện thoại",
+          "so_san_pham_active": 14
+        },
+        {
+          "ma_danh_muc": 2,
+          "ten_danh_muc": "Laptop",
+          "so_san_pham_active": 20
+        },
+        {
+          "ma_danh_muc": 3,
+          "ten_danh_muc": "Phụ kiện",
+          "so_san_pham_active": 32
+        },
+        {
+          "ma_danh_muc": 4,
+          "ten_danh_muc": "Đồ gia dụng",
+          "so_san_pham_active": 27
+        },
+        {
+          "ma_danh_muc": 5,
+          "ten_danh_muc": "Thời trang",
+          "so_san_pham_active": 20
+        },
+        {
+          "ma_danh_muc": 6,
+          "ten_danh_muc": "Mỹ phẩm",
+          "so_san_pham_active": 37
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.962,
+      "run": 1
+    },
+    {
+      "id": "RB14",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q038",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id AS danhmucid,\n       dm.tendanhmuc AS tendanhmuc,\n       COUNT(sp.id) AS soluong_sp_active\nFROM danh_muc dm\nLEFT JOIN san_pham sp ON sp.danhmucid = dm.id AND sp.trangthai = 'active'\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY dm.id ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "danhmucid": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluong_sp_active": 14
+        },
+        {
+          "danhmucid": 2,
+          "tendanhmuc": "Laptop",
+          "soluong_sp_active": 20
+        },
+        {
+          "danhmucid": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluong_sp_active": 32
+        },
+        {
+          "danhmucid": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluong_sp_active": 27
+        },
+        {
+          "danhmucid": 5,
+          "tendanhmuc": "Thời trang",
+          "soluong_sp_active": 20
+        },
+        {
+          "danhmucid": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluong_sp_active": 37
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.235,
+      "run": 1
+    },
+    {
+      "id": "RB15",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q038",
+      "variant_type": "no_sort_spec",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id,\n       dm.tendanhmuc,\n       COUNT(sp.id) AS soluong\nFROM   danh_muc dm\nLEFT JOIN san_pham sp\n       ON sp.danhmucid = dm.id\n      AND sp.trangthai = 'active'\nGROUP BY dm.id, dm.tendanhmuc;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "id": 5,
+          "tendanhmuc": "Thời trang",
+          "soluong": 20
+        },
+        {
+          "id": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluong": 27
+        },
+        {
+          "id": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluong": 37
+        },
+        {
+          "id": 2,
+          "tendanhmuc": "Laptop",
+          "soluong": 20
+        },
+        {
+          "id": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluong": 14
+        },
+        {
+          "id": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluong": 32
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.068,
+      "run": 1
+    },
+    {
+      "id": "RB16",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q041",
+      "variant_type": "no_diacritics",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_don_hang\nFROM khach_hang kh\nWHERE NOT EXISTS (\n    SELECT 1 FROM don_hang dh WHERE dh.khachhangid = kh.id\n);",
+      "reason": null,
+      "execution_rows": [
+        {
+          "so_khach_hang_chua_co_don_hang": 556
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.14,
+      "run": 1
+    },
+    {
+      "id": "RB17",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q041",
+      "variant_type": "abbreviated",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT COUNT(*) AS so_luong_khach_hang\nFROM khach_hang kh\nWHERE NOT EXISTS (\n    SELECT 1 FROM don_hang dh\n    WHERE dh.khachhangid = kh.id\n);",
+      "reason": null,
+      "execution_rows": [
+        {
+          "so_luong_khach_hang": 556
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.963,
+      "run": 1
+    },
+    {
+      "id": "RB18",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": "Q041",
+      "variant_type": "colloquial",
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "select count(*) as so_luong_khach_hang_chua_dat_don\nfrom khach_hang kh\nwhere not exists (\n    select 1\n    from don_hang dh\n    where dh.khachhangid = kh.id\n);",
+      "reason": null,
+      "execution_rows": [
+        {
+          "so_luong_khach_hang_chua_dat_don": 556
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 1.235,
+      "run": 1
+    },
+    {
+      "id": "Q013",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": true,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "SELECT COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS tenkhuvuc,\n       SUM(dh.tongtien) AS tongtien\nFROM   don_hang dh\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nWHERE  dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\nGROUP BY kv.id, kv.tenkhuvuc\nORDER BY tongtien DESC, tenkhuvuc ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "tenkhuvuc": "TP. Hồ Chí Minh",
+          "tongtien": 4945020600.0
+        },
+        {
+          "tenkhuvuc": "Hà Nội",
+          "tongtien": 3951982450.0
+        },
+        {
+          "tenkhuvuc": "Miền Nam",
+          "tongtien": 3258455050.0
+        },
+        {
+          "tenkhuvuc": "Miền Bắc",
+          "tongtien": 2917492750.0
+        },
+        {
+          "tenkhuvuc": "Miền Trung",
+          "tongtien": 1607045500.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.076,
+      "run": 1
+    },
+    {
+      "id": "Q019",
+      "difficulty": "easy",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": false,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "SELECT\n  ngaythanhtoan AS ngay_giaodich,\n  COALESCE(SUM(sotien), 0) AS tong_tien\nFROM thanh_toan\nWHERE trangthai = 'Thành công'\n  AND ngaythanhtoan BETWEEN DATE '2026-10-01' AND DATE '2026-10-31'\nGROUP BY ngaythanhtoan\nORDER BY ngaythanhtoan;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "ngay_giaodich": "2026-10-01",
+          "tong_tien": 661435250.0
+        },
+        {
+          "ngay_giaodich": "2026-10-02",
+          "tong_tien": 746509350.0
+        },
+        {
+          "ngay_giaodich": "2026-10-03",
+          "tong_tien": 517237000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-04",
+          "tong_tien": 423052500.0
+        },
+        {
+          "ngay_giaodich": "2026-10-05",
+          "tong_tien": 504935200.0
+        },
+        {
+          "ngay_giaodich": "2026-10-06",
+          "tong_tien": 641469100.0
+        },
+        {
+          "ngay_giaodich": "2026-10-07",
+          "tong_tien": 384919000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-08",
+          "tong_tien": 470492900.0
+        },
+        {
+          "ngay_giaodich": "2026-10-09",
+          "tong_tien": 478284300.0
+        },
+        {
+          "ngay_giaodich": "2026-10-10",
+          "tong_tien": 526750250.0
+        },
+        {
+          "ngay_giaodich": "2026-10-11",
+          "tong_tien": 652271500.0
+        },
+        {
+          "ngay_giaodich": "2026-10-12",
+          "tong_tien": 580586000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-13",
+          "tong_tien": 546426000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-14",
+          "tong_tien": 308350000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-15",
+          "tong_tien": 585240900.0
+        },
+        {
+          "ngay_giaodich": "2026-10-16",
+          "tong_tien": 391740850.0
+        },
+        {
+          "ngay_giaodich": "2026-10-17",
+          "tong_tien": 659011800.0
+        },
+        {
+          "ngay_giaodich": "2026-10-18",
+          "tong_tien": 686656500.0
+        },
+        {
+          "ngay_giaodich": "2026-10-19",
+          "tong_tien": 808479000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-20",
+          "tong_tien": 568522650.0
+        },
+        {
+          "ngay_giaodich": "2026-10-21",
+          "tong_tien": 570202400.0
+        },
+        {
+          "ngay_giaodich": "2026-10-22",
+          "tong_tien": 535969000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-23",
+          "tong_tien": 280050750.0
+        },
+        {
+          "ngay_giaodich": "2026-10-24",
+          "tong_tien": 290064700.0
+        },
+        {
+          "ngay_giaodich": "2026-10-25",
+          "tong_tien": 583537000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-26",
+          "tong_tien": 735121050.0
+        },
+        {
+          "ngay_giaodich": "2026-10-27",
+          "tong_tien": 311260000.0
+        },
+        {
+          "ngay_giaodich": "2026-10-28",
+          "tong_tien": 564955800.0
+        },
+        {
+          "ngay_giaodich": "2026-10-29",
+          "tong_tien": 564596050.0
+        },
+        {
+          "ngay_giaodich": "2026-10-30",
+          "tong_tien": 595770450.0
+        },
+        {
+          "ngay_giaodich": "2026-10-31",
+          "tong_tien": 601767550.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 0.091,
+      "run": 1
+    },
+    {
+      "id": "Q020",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": true,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "with filtered as (\n    select v.nhavanchuyen, v.ngaygiaodukien, v.ngaygiaothucte\n    from van_chuyen v\n    join don_hang d on v.donhangid = d.id\n    where d.trangthai <> 'Đã hủy'\n      and d.trangthai = 'Đã giao hàng'\n      and v.ngaygiaodukien is not null\n      and v.ngaygiaothucte is not null\n      and v.ngaygiaothucte >= date '2026-10-01'\n      and v.ngaygiaothucte <= date '2026-10-31'\n)\nselect nhavanchuyen,\n       round(100.0 * sum(case when ngaygiaothucte <= ngaygiaodukien then 1 else 0 end) / count(*), 2) as ty_le_giao_dung_han\nfrom filtered\ngroup by nhavanchuyen\norder by ty_le_giao_dung_han desc, nhavanchuyen asc;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "nhavanchuyen": "GHTK",
+          "ty_le_giao_dung_han": 62.87
+        },
+        {
+          "nhavanchuyen": "Viettel Post",
+          "ty_le_giao_dung_han": 56.48
+        },
+        {
+          "nhavanchuyen": "J&T",
+          "ty_le_giao_dung_han": 55.26
+        },
+        {
+          "nhavanchuyen": "GHN",
+          "ty_le_giao_dung_han": 0.0
+        }
+      ],
+      "truncated": false,
+      "outcome": "wrong_result",
+      "latency_seconds": 0.095,
+      "run": 1
+    },
+    {
+      "id": "Q021",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": true,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "WITH dg AS (\n    SELECT\n        dm.id AS danhmucid,\n        dm.tendanhmuc,\n        COUNT(*) AS soluongdanhgia,\n        ROUND(AVG(dg.diem)::numeric, 2) AS diemtrungbinh\n    FROM danh_gia dg\n    JOIN san_pham sp ON dg.sanphamid = sp.id\n    JOIN danh_muc dm ON sp.danhmucid = dm.id\n    WHERE dg.ngaydanhgia >= DATE '2026-10-01'\n      AND dg.ngaydanhgia <= DATE '2026-10-31'\n    GROUP BY dm.id, dm.tendanhmuc\n)\nSELECT\n    danhmucid,\n    tendanhmuc,\n    soluongdanhgia,\n    diemtrungbinh\nFROM dg\nORDER BY diemtrungbinh DESC,\n         soluongdanhgia DESC,\n         danhmucid ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "danhmucid": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluongdanhgia": 71,
+          "diemtrungbinh": 4.11
+        },
+        {
+          "danhmucid": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluongdanhgia": 121,
+          "diemtrungbinh": 3.92
+        },
+        {
+          "danhmucid": 5,
+          "tendanhmuc": "Thời trang",
+          "soluongdanhgia": 155,
+          "diemtrungbinh": 3.83
+        },
+        {
+          "danhmucid": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluongdanhgia": 360,
+          "diemtrungbinh": 3.8
+        },
+        {
+          "danhmucid": 2,
+          "tendanhmuc": "Laptop",
+          "soluongdanhgia": 62,
+          "diemtrungbinh": 3.79
+        },
+        {
+          "danhmucid": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluongdanhgia": 166,
+          "diemtrungbinh": 3.75
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.085,
+      "run": 1
+    },
+    {
+      "id": "Q038",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": true,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id AS danhmucid,\n       dm.tendanhmuc,\n       COUNT(sp.id) FILTER (WHERE sp.trangthai = 'active') AS soluong_active\nFROM danh_muc dm\nLEFT JOIN san_pham sp ON sp.danhmucid = dm.id\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY dm.id ASC;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "danhmucid": 1,
+          "tendanhmuc": "Điện thoại",
+          "soluong_active": 14
+        },
+        {
+          "danhmucid": 2,
+          "tendanhmuc": "Laptop",
+          "soluong_active": 20
+        },
+        {
+          "danhmucid": 3,
+          "tendanhmuc": "Phụ kiện",
+          "soluong_active": 32
+        },
+        {
+          "danhmucid": 4,
+          "tendanhmuc": "Đồ gia dụng",
+          "soluong_active": 27
+        },
+        {
+          "danhmucid": 5,
+          "tendanhmuc": "Thời trang",
+          "soluong_active": 20
+        },
+        {
+          "danhmucid": 6,
+          "tendanhmuc": "Mỹ phẩm",
+          "soluong_active": 37
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.077,
+      "run": 1
+    },
+    {
+      "id": "Q041",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": "parent",
+      "order_matters": false,
+      "request_attempts": 0,
+      "cache_hit": true,
+      "answerable_predicted": true,
+      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_don_hang\nFROM khach_hang kh\nLEFT JOIN don_hang dh ON dh.khachhangid = kh.id\nWHERE dh.id IS NULL;",
+      "reason": null,
+      "execution_rows": [
+        {
+          "so_khach_hang_chua_co_don_hang": 556
+        }
+      ],
+      "truncated": false,
+      "outcome": "match",
+      "latency_seconds": 0.097,
+      "run": 1
+    }
+  ]
+}

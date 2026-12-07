@@ -6,9 +6,13 @@ from pydantic import ValidationError
 from src.report_templates import ReportTemplate, load_report_template, load_report_templates
 
 
-def test_all_three_report_templates_are_valid_and_have_required_analysis() -> None:
+def test_shipped_report_templates_are_valid_and_have_required_analysis() -> None:
     templates = load_report_templates()
-    assert set(templates) == {"weekly_revenue", "regional_performance", "products_returns"}
+    assert set(templates) == {
+        "weekly_revenue",
+        "regional_performance",
+        "products_returns",
+    }
     for template in templates.values():
         assert template.sections
         assert all(

@@ -6,12 +6,13 @@ Sinh dữ liệu mô phỏng cho VietReport (bản đã sửa).
 - Mùa vụ (Tết 2026, 11/11, 12/12, Black Friday, cuối tuần), xu hướng tăng nhẹ,
   khác biệt khu vực/danh mục THỰC SỰ được áp dụng vào việc sinh đơn.
 - Tính nhất quán giữa các bảng:
-    don_hang.tongTien = SUM(chi_tiet_don_hang.thanhTien) - SUM(don_hang_khuyen_mai.soTienGiam)
+    Số tiền chuẩn = SUM(chi_tiet_don_hang.thanhTien) - SUM(don_hang_khuyen_mai.soTienGiam).
+    Riêng 0,5% đơn có tongTien lưu lệch +1.000 VNĐ có chủ đích (không đổi thanh toán).
     trạng thái đơn quyết định trạng thái vận chuyển/thanh toán và phụ thuộc tuổi đơn
     khuyến mãi chỉ áp trong thời gian hiệu lực, đơn không đặt trước ngày đăng ký khách.
-- Dirty data có kiểm soát (được ghi lại trong db/ground_truth.json):
+- Dirty data có kiểm soát (được ghi lại trong eval/ground_truth.json):
     thiếu hoTen/email/soDienThoai, khách hàng trùng, một số đơn "tồn đọng".
-- Planted insights (đo lại từ dữ liệu sinh ra, ghi vào db/ground_truth.json):
+- Planted insights (đo trực tiếp DB, ghi vào eval/ground_truth.json):
     1. Doanh thu Miền Trung giảm mạnh trong 90 ngày gần nhất.
     2. Danh mục Phụ kiện tăng đột biến trong 60 ngày gần nhất.
     3. Sản phẩm id=42 có tỷ lệ hoàn tiền cao và điểm đánh giá thấp.
@@ -20,22 +21,25 @@ Sinh dữ liệu mô phỏng cho VietReport (bản đã sửa).
 Chạy:
     python db/generate_data.py
 Kiểm tra sau khi sinh:
-    psql -f db/validate_data.sql   (mọi truy vấn kiểm tra phải trả về 0)
+    python db/validate_data.py   (mọi check A/B/C phải passed=true)
 """
 
 from __future__ import annotations
 
 import bisect
-import json
 import os
 import random
+import sys
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import numpy as np
 import psycopg2
 from dotenv import load_dotenv
+import unicodedata
 from faker import Faker
 from psycopg2.extras import execute_values
 
@@ -503,6 +507,46 @@ def generate_reviews(orders: list[dict]) -> list[tuple]:
     return rows
 
 
+def inject_controlled_cases(customers, orders):
+    """Deterministic postprocessing; do not consume the main RNG stream.
+
+    Derive economic amounts first. Deliberately corrupted stored order totals
+    are applied only on INSERT; payment/refund amounts keep their clean basis.
+    """
+    for c in customers:
+        if c["name"] is not None:
+            c["name"] = unicodedata.normalize("NFC", c["name"])
+    # Faker versions/locales need not contain the surname at the requested prefix.
+    # Explicit Vietnamese examples make Q072 non-degenerate, without RNG drift.
+    eligible = [c for c in customers if c["name"] is not None and c["reg"].year == 2026]
+    for c in eligible[:30]:
+        c["name"] = "Nguyễn " + c["name"]
+    october = [o for o in orders if date(2026, 10, 1) <= o["date"] < date(2026, 11, 1)]
+    canceled = [o for o in october if o["status"] == ST_CANCELLED]
+    for o in canceled[:20]:
+        o["cancel_reason"] = None
+    # Guarantee the carrier anomaly has sufficient complete delivered samples.
+    bad_carrier = SHIPPING_CARRIERS[0]
+    for o in orders:
+        if o["promo"] and o["promo"]["code"] == "NEWUSER":
+            o["discount"] = int(round(o["discount"] * 0.5))
+            o["total"] = o["raw_total"] - o["discount"]
+        if o["refund"]:
+            pid, amount, day = o["refund"]
+            o["refund"] = (pid, min(amount, o["total"]), day)
+        if o["status"] == ST_DELIVERED and o["carrier"] == bad_carrier:
+            # Shift expected date, not actual delivery (preserve review dates).
+            o["expected"] = max(o["date"], o["delivered_date"] - timedelta(days=1))
+        o["stored_total"] = o["total"]
+    # Exactly 0.5%, non-canceled October orders: >1 VND, observable by Q055.
+    corrupt = [o for o in october if o["status"] != ST_CANCELLED][:round(len(orders) * 0.005)]
+    for o in corrupt:
+        o["stored_total"] = o["total"] + 1000
+    processing = [o for o in orders if o["status"] == ST_PROCESSING]
+    for o in processing[:20]:
+        o["shipping_status"] = "Dang xử lý"
+
+
 def assign_segments(customers: list[dict], orders: list[dict]) -> None:
     """Phân khúc do CRM gán: New | Inactive | Silver | Gold | Platinum | VIP."""
     spend: dict[int, int] = defaultdict(int)
@@ -678,7 +722,7 @@ def insert_all(
     bulk(
         "INSERT INTO don_hang (id, khachHangId, ngayDat, trangThai, tongTien, khuVucId, lyDoHuy) VALUES %s",
         [
-            (o["id"], o["customer"]["id"], o["date"], o["status"], o["total"], REGION_ID[o["region"]], o["cancel_reason"])
+            (o["id"], o["customer"]["id"], o["date"], o["status"], o.get("stored_total", o["total"]), REGION_ID[o["region"]], o["cancel_reason"])
             for o in orders
         ],
     )
@@ -713,7 +757,7 @@ def insert_all(
     bulk(
         "INSERT INTO van_chuyen (donHangId, nhaVanChuyen, phiVanChuyen, ngayGiaoDuKien, ngayGiaoThucTe, trangThai) VALUES %s",
         [
-            (o["id"], o["carrier"], o["ship_fee"], o["expected"], o["delivered_date"], o["status"])
+            (o["id"], o["carrier"], o["ship_fee"], o["expected"], o["delivered_date"], o.get("shipping_status", o["status"]))
             for o in orders
         ],
     )
@@ -768,7 +812,7 @@ def main() -> None:
     orders = generate_orders(products, customers, promotions)
     review_rows = generate_reviews(orders)
     assign_segments(customers, orders)
-    ground_truth = compute_ground_truth(products, customers, orders, review_rows)
+    inject_controlled_cases(customers, orders)
 
     connection = psycopg2.connect(**DB_CONFIG)
     try:
@@ -781,8 +825,9 @@ def main() -> None:
     finally:
         connection.close()
 
+    from db.measure_data import export_measurements
+    export_measurements(DB_CONFIG)
     out_path = Path(__file__).resolve().parents[1] / "eval" / "ground_truth.json"
-    out_path.write_text(json.dumps(ground_truth, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("\nHoàn tất sinh dữ liệu.")
     print(f"- Khách hàng: {len(customers)} (gồm {NUM_DUPLICATE_CUSTOMERS} bản ghi trùng cố ý)")
@@ -794,4 +839,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

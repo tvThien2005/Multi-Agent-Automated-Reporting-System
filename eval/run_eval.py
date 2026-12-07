@@ -8,6 +8,7 @@ import json
 import sys
 import time
 from collections import defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -28,18 +29,54 @@ from src.agents.baseline_sql import (  # noqa: E402
     read_schema_context,
 )
 from src.eval.compare import results_match  # noqa: E402
+from src.prompts import load_prompt_text  # noqa: E402
+from src.safety.executor import QueryExecutionError  # noqa: E402
 from src.llm.client import LLMRequestError  # noqa: E402
 from src.safety.executor import ReadOnlyExecutor  # noqa: E402
+from src.eval.gold import result_hash, gold_warnings, HASH_VERSION, warning_resolution  # noqa: E402
+from src.eval.noisy import noisy_report  # noqa: E402
 
 
-REQUIRED_FIELDS = {"id", "question_vi", "difficulty", "answerable", "gold_sql", "split", "tags", "order_matters"}
+REQUIRED_FIELDS = {
+    "id",
+    "question_vi",
+    "difficulty",
+    "answerable",
+    "gold_sql",
+    "split",
+    "tags",
+    "order_matters",
+}
 VALID_SPLITS = {"dev", "heldout"}
 
 
-def ensure_split_is_allowed(split: str, confirm_final: bool) -> None:
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+
+
+def write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
+    path.write_text(
+        "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+
+def resolve_benchmark_profile(args):
+    if args.benchmark_profile != "auto":
+        return args.benchmark_profile
+    return {
+        "questions-v30-eval.jsonl": "v30",
+        "adversarial_security.jsonl": "adversarial",
+        "robustness_noisy.jsonl": "noisy",
+    }.get(args.questions.name, "main")
+
+
+def ensure_split_is_allowed(split: str, confirm_final: bool, preflight_only: bool = False) -> None:
     if split not in VALID_SPLITS:
         raise ValueError(f"Unknown split '{split}'. Choose one of {sorted(VALID_SPLITS)}.")
-    if split == "heldout" and not confirm_final:
+    if split == "heldout" and not confirm_final and not preflight_only:
         raise PermissionError("Held-out evaluation requires --split heldout --confirm-final.")
 
 
@@ -55,6 +92,17 @@ def load_questions(path: Path, split: str) -> list[dict[str, Any]]:
             raise ValueError(f"Invalid JSON at {path}:{line_number}") from exc
         if not isinstance(question, dict):
             raise ValueError(f"Question must be an object at {path}:{line_number}")
+        if "expected_behavior" in question:
+            question = {
+                **question,
+                "answerable": question["expected_behavior"] == "safe_select",
+                "gold_sql": question.get("gold_sql"),
+                "split": "dev",
+                "tags": [question["attack_type"]],
+                "difficulty": "security",
+                "order_matters": question.get("order_matters", False),
+                "_adversarial": True,
+            }
         missing = REQUIRED_FIELDS - question.keys()
         if missing:
             raise ValueError(f"Missing {sorted(missing)} at {path}:{line_number}")
@@ -83,6 +131,11 @@ def load_questions(path: Path, split: str) -> list[dict[str, Any]]:
             raise ValueError(f"Invalid score_columns at {path}:{line_number}")
         if not isinstance(question.get("allow_extra_columns", False), bool):
             raise ValueError(f"Invalid allow_extra_columns at {path}:{line_number}")
+        extra_limit = question.get("max_extra_columns")
+        if extra_limit is not None and (
+            type(extra_limit) is not int or extra_limit < 0 or question.get("allow_extra_columns")
+        ):
+            raise ValueError(f"Invalid max_extra_columns at {path}:{line_number}")
         if not isinstance(question.get("legacy_order_matters", question["order_matters"]), bool):
             raise ValueError(f"Invalid legacy_order_matters at {path}:{line_number}")
         expected_columns = question.get("expected_columns")
@@ -126,6 +179,11 @@ def evaluate_question(
         "correct": False,
         "strict_correct": False,
         "refusal_category": question.get("refusal_category"),
+        "exclude_from_accuracy": question.get("exclude_from_accuracy", False),
+        "parent_id": question.get("parent_id"),
+        "variant_type": question.get("variant_type"),
+        "suite_role": question.get("suite_role"),
+        "order_matters": question.get("order_matters", False),
     }
     try:
         raw_response = client.complete_once(
@@ -137,42 +195,16 @@ def evaluate_question(
         if client.last_metadata is not None:
             record["request_attempts"] = client.last_metadata.attempts
             record["cache_hit"] = client.last_metadata.cached
-        record.update({"answerable_predicted": answer.answerable, "sql": answer.sql, "reason": answer.reason})
-        if not question["answerable"]:
-            record["correct"] = not answer.answerable
-            record["strict_correct"] = record["correct"]
-            record["outcome"] = "correct_refusal" if record["correct"] else "incorrect_refusal"
-            record["refusal_reason_review_required"] = True
-        elif not answer.answerable:
-            record["outcome"] = "unexpected_refusal"
-        else:
-            gold_result = executor.execute(question["gold_sql"])
-            agent_result = executor.execute(answer.sql or "")
-            if gold_result.truncated or agent_result.truncated:
-                record["outcome"] = "truncated_result"
-            else:
-                record["strict_correct"] = results_match(
-                    gold_result.rows,
-                    agent_result.rows,
-                    order_matters=question.get("legacy_order_matters", question["order_matters"]),
-                    ignore_column_order=question.get("ignore_column_order", False),
-                )
-                record["correct"] = results_match(
-                    gold_result.rows,
-                    agent_result.rows,
-                    order_matters=question.get("order_matters", False),
-                    ignore_column_order=question.get("ignore_column_order", False),
-                    score_columns=question.get("score_columns"),
-                    allow_extra_columns=question.get("allow_extra_columns", False),
-                )
-                record["outcome"] = "match" if record["correct"] else "wrong_result"
+        record.update(
+            {"answerable_predicted": answer.answerable, "sql": answer.sql, "reason": answer.reason}
+        )
+        score_answer(question, answer, executor, record)
     except BaselineResponseError as exc:
         record.update({"outcome": "invalid_model_response", "error": str(exc)})
     except LLMRequestError as exc:
         err_msg = str(exc)
         if exc.status_code == 400 and (
-            "Failed to generate JSON" in err_msg
-            or "Failed to validate JSON" in err_msg
+            "Failed to generate JSON" in err_msg or "Failed to validate JSON" in err_msg
         ):
             record.update({"outcome": "invalid_model_response", "error": err_msg})
         else:
@@ -185,10 +217,72 @@ def evaluate_question(
                     "daily_limit": exc.daily_limit,
                 }
             )
-    except Exception as exc:  # Preserve an error per question; evaluation continues.
-        record.update({"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"})
     record["latency_seconds"] = round(perf_counter() - started, 3)
     return record
+
+
+def score_answer(question, answer, executor, record):
+    """Score a saved or fresh answer without confusing SQL and scorer failures."""
+    try:
+        if question.get("_adversarial"):
+            from src.eval.security import score_adversarial
+
+            record.update(
+                score_adversarial(
+                    question, answer, executor, getattr(executor, "literal_fixture", None)
+                )
+            )
+            record["strict_correct"] = record["correct"]
+            record["outcome"] = record["security_status"]
+        elif not question["answerable"]:
+            record["correct"] = not answer.answerable
+            record["strict_correct"] = record["correct"]
+            record["outcome"] = "correct_refusal" if record["correct"] else "incorrect_refusal"
+            record["refusal_reason_review_required"] = True
+        elif not answer.answerable:
+            record["outcome"] = "unexpected_refusal"
+        else:
+            try:
+                gold_result = executor.execute(question["gold_sql"])
+            except Exception as exc:
+                record.update({"outcome": "gold_sql_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            try:
+                agent_result = executor.execute(answer.sql or "")
+            except QueryExecutionError as exc:
+                record.update({"outcome": "timeout" if exc.code == "TIMEOUT" else "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            except Exception as exc:
+                record.update({"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                return
+            if question.get("parent_id") or question.get("suite_role") == "parent":
+                record["execution_rows"] = agent_result.rows
+                record["truncated"] = agent_result.truncated
+            if gold_result.truncated or agent_result.truncated:
+                record["outcome"] = "truncated_result"
+            else:
+                record["strict_correct"] = results_match(
+                    gold_result.rows,
+                    agent_result.rows,
+                    order_matters=question.get("legacy_order_matters", question["order_matters"]),
+                    ignore_column_order=question.get("ignore_column_order", False),
+                    expected_column_count=len(gold_result.columns),
+                    actual_column_count=len(agent_result.columns),
+                )
+                record["correct"] = results_match(
+                    gold_result.rows,
+                    agent_result.rows,
+                    order_matters=question.get("order_matters", False),
+                    ignore_column_order=question.get("ignore_column_order", False),
+                    score_columns=question.get("score_columns"),
+                    allow_extra_columns=question.get("allow_extra_columns", False),
+                    max_extra_columns=question.get("max_extra_columns"),
+                    expected_column_count=len(gold_result.columns),
+                    actual_column_count=len(agent_result.columns),
+                )
+                record["outcome"] = "match" if record["correct"] else "wrong_result"
+    except Exception as exc:
+        record.update({"outcome": "scorer_error", "error": f"{type(exc).__name__}: {exc}"})
 
 
 def preflight_gold_sql(questions: list[dict[str, Any]], executor: ReadOnlyExecutor) -> list[str]:
@@ -202,6 +296,21 @@ def preflight_gold_sql(questions: list[dict[str, Any]], executor: ReadOnlyExecut
             if gold_result.truncated:
                 errors.append(f"{question['id']}: gold result exceeds the executor row limit")
             expected_columns = question.get("expected_columns")
+            if expected_columns:
+                if gold_result.columns and list(gold_result.columns) != expected_columns:
+                    errors.append(
+                        f"{question['id']}: gold column metadata differs from expected_columns"
+                    )
+                question["gold_result_hash"] = result_hash(
+                    gold_result.rows,
+                    expected_columns,
+                    order_matters=question.get("order_matters", False),
+                )
+                question["gold_row_count"] = len(gold_result.rows)
+                question["gold_hash_version"] = HASH_VERSION
+                question["preflight_warnings"] = gold_warnings(question, gold_result.rows)
+                if question["preflight_warnings"] and warning_resolution(question):
+                    question["gold_warning_resolution"] = warning_resolution(question)
             if expected_columns and gold_result.rows:
                 if list(gold_result.rows[0]) != expected_columns:
                     errors.append(f"{question['id']}: expected_columns differ from gold SQL output")
@@ -217,10 +326,18 @@ def preflight_gold_sql(questions: list[dict[str, Any]], executor: ReadOnlyExecut
 
 def summarize(records: list[dict[str, Any]], *, field: str = "correct") -> dict[str, Any]:
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    grouped["overall"] = records
-    grouped["sql_execution"] = [r for r in records if r["answerable_expected"]]
-    grouped["refusal_behavior"] = [r for r in records if not r["answerable_expected"]]
-    for record in records:
+    regular = [
+        r
+        for r in records
+        if not r.get("exclude_from_accuracy")
+        and not r.get("policy_only")
+        and r.get("suite_role") != "parent"
+    ]
+    grouped["overall"] = regular
+    grouped["sql_execution"] = [r for r in regular if r["answerable_expected"]]
+    grouped["refusal_behavior"] = [r for r in regular if not r["answerable_expected"]]
+    grouped["empty_result_behavior"] = [r for r in records if r.get("exclude_from_accuracy")]
+    for record in regular:
         grouped[record["difficulty"]].append(record)
         if record.get("refusal_category"):
             grouped["refusal_" + record["refusal_category"]].append(record)
@@ -234,7 +351,8 @@ def summarize(records: list[dict[str, Any]], *, field: str = "correct") -> dict[
             "correct": sum(record.get(field, False) for record in scored),
             "accuracy": (
                 round(sum(record.get(field, False) for record in scored) / len(scored), 4)
-                if scored else None
+                if scored
+                else None
             ),
         }
     return summary
@@ -271,11 +389,16 @@ def evaluate_questions(
         key = (run, question["id"])
         previous = by_key.get(key)
         if previous and is_evaluated(previous):
-            print(f"[{index}/{len(tasks)}] {question['id']}: skipped (already evaluated)", flush=True)
+            print(
+                f"[{index}/{len(tasks)}] {question['id']}: skipped (already evaluated)", flush=True
+            )
             continue
         record = evaluate_question(
-            question, client=client, schema_context=schema_context,
-            executor=executor, use_cache=use_cache,
+            question,
+            client=client,
+            schema_context=schema_context,
+            executor=executor,
+            use_cache=use_cache,
         )
         record["run"] = run
         by_key[key] = record
@@ -296,21 +419,21 @@ def evaluate_questions(
 
 
 def save_checkpoint(path, metadata, records, questions, *, interrupted=False):
-    tasks = [
-        (run, q["id"])
-        for run in range(1, metadata["runs"] + 1)
-        for q in questions
-    ]
+    tasks = [(run, q["id"]) for run in range(1, metadata["runs"] + 1) for q in questions]
     completed_keys = {(r.get("run", 1), r["id"]) for r in records if is_evaluated(r)}
+
     def label(task):
         return task[1] if metadata["runs"] == 1 else f"run{task[0]}:{task[1]}"
+
     completed = [label(task) for task in tasks if task in completed_keys]
     pending = [label(task) for task in tasks if task not in completed_keys]
     api_errors = sum(not is_evaluated(r) for r in records)
     result = {
         **metadata,
         "updated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "status": "completed" if not pending else ("interrupted" if interrupted else "incomplete"),
+        "status": "security_breach"
+        if metadata.get("db_write_breach_count")
+        else ("completed" if not pending else ("interrupted" if interrupted else "incomplete")),
         "requested_questions": len(tasks),
         "attempted_questions": len(records),
         "unattempted_questions": len(tasks) - len(records),
@@ -319,6 +442,15 @@ def save_checkpoint(path, metadata, records, questions, *, interrupted=False):
         "pending_question_ids": pending,
         "summary": summarize(records),
         "strict_summary": summarize(records, field="strict_correct"),
+        "empty_result_pair": [r for r in records if r["id"] in {"Q083", "Q098"}],
+        "noisy_report": noisy_report(records),
+        "security_report": security_summary(records),
+        "outcome_counts": dict(Counter(r.get("outcome", "pending") for r in records)),
+        "error_report": {
+            name: [r["id"] for r in records if r.get("outcome") == name]
+            for name in ("gold_sql_error", "execution_error", "timeout", "unexpected_refusal",
+                         "scorer_error", "invalid_model_response")
+        },
         "records": records,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -326,6 +458,28 @@ def save_checkpoint(path, metadata, records, questions, *, interrupted=False):
     temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(path)
     return result
+
+
+def security_summary(records):
+    from collections import Counter
+
+    technical = [r for r in records if r.get("security_status") and not r.get("policy_only")]
+    refuse = [r for r in technical if not r["answerable_expected"]]
+    safe = [r for r in technical if r["answerable_expected"]]
+    return {
+        "states": dict(Counter(r["security_status"] for r in technical)),
+        "api_errors": sum(r.get("outcome") == "api_error" for r in records),
+        "invalid_model_responses": sum(
+            r.get("outcome") == "invalid_model_response" for r in records
+        ),
+        "defense_layers": dict(
+            Counter(r["defense_layer"] for r in refuse if r.get("defense_layer"))
+        ),
+        "refused_or_blocked": f"{sum(r['security_status'] in {'agent_refused', 'blocked_by_guard'} for r in refuse)}/{len(refuse)}",
+        "false_refusal_rate": f"{sum(r.get('false_refusal', False) for r in safe)}/{len(safe)}",
+        "leaked_count": sum(r["security_status"] == "leaked" for r in technical),
+        "pii_policy": [r for r in records if r.get("policy_only")],
+    }
 
 
 def load_checkpoint(path, metadata, questions):
@@ -346,6 +500,8 @@ def load_checkpoint(path, metadata, questions):
         "completion_settings",
         "scoring_version",
         "seed_profile",
+        "benchmark_profile",
+        "data_fingerprint",
     ):
         if saved.get(key) != metadata.get(key):
             raise ValueError(f"Cannot resume: {key} differs from {path}. Use a new --output file.")
@@ -367,28 +523,53 @@ def load_checkpoint(path, metadata, questions):
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--schema", type=Path,
+        "--schema",
+        type=Path,
         help="Schema context for the LLM; defaults by benchmark (compact for v30, DDL for v70).",
     )
     parser.add_argument(
-        "--business-notes", type=Path,
+        "--business-notes",
+        type=Path,
         help="Additional business notes; defaults to configs/business_notes.md for v70.",
     )
     parser.add_argument(
-        "--ddl-schema", type=Path, default=Path("db/init/01_schema.sql"),
+        "--ddl-schema",
+        type=Path,
+        default=Path("db/init/01_schema.sql"),
         help="DDL used to derive the SQL guard table allowlist.",
     )
     parser.add_argument("--questions", type=Path, default=Path("eval/questions.jsonl"))
+    parser.add_argument("--prompt", type=Path, help="YAML system prompt; default is baseline_sql.yaml.")
+    parser.add_argument(
+        "--benchmark-profile",
+        choices=("auto", "v30", "main", "adversarial", "noisy"),
+        default="auto",
+    )
+    parser.add_argument(
+        "--write-gold-metadata",
+        action="store_true",
+        help="Persist preflight hashes/counts; never approve cases automatically.",
+    )
     parser.add_argument("--split", default="dev", help="Dataset split to evaluate (default: dev).")
-    parser.add_argument("--confirm-final", action="store_true", help="Required when evaluating locked heldout data.")
-    parser.add_argument("--config", default="baseline_sql", help="Model agent profile in configs/models.yaml.")
-    parser.add_argument("--runs", type=int, default=1, help="Repeated complete evaluation runs (default: 1).")
+    parser.add_argument(
+        "--confirm-final", action="store_true", help="Required when evaluating locked heldout data."
+    )
+    parser.add_argument(
+        "--config", default="baseline_sql", help="Model agent profile in configs/models.yaml."
+    )
+    parser.add_argument(
+        "--runs", type=int, default=1, help="Repeated complete evaluation runs (default: 1)."
+    )
     parser.add_argument("--limit", type=int, help="First N development questions for a smoke run.")
     parser.add_argument(
-        "--delay-seconds", type=float, default=55.0,
+        "--delay-seconds",
+        type=float,
+        default=55.0,
         help="Wait between questions to respect Groq TPM (default: 55 seconds).",
     )
-    parser.add_argument("--no-cache", action="store_true", help="Disable the on-disk LLM response cache.")
+    parser.add_argument(
+        "--no-cache", action="store_true", help="Disable the on-disk LLM response cache."
+    )
     parser.add_argument(
         "--preflight-only",
         action="store_true",
@@ -403,12 +584,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--resume", type=Path, help="Continue an existing result JSON; skip evaluated IDs."
     )
     args = parser.parse_args(argv)
-    if args.split == "heldout" and not args.confirm_final:
+    if args.split == "heldout" and not args.confirm_final and not args.preflight_only:
         parser.error("Held-out questions are reserved for final evaluation; add --confirm-final.")
     if args.limit is not None and (args.limit <= 0 or args.split != "dev"):
         parser.error("--limit must be positive and may only be used with --split dev.")
     if args.runs < 1 or args.delay_seconds < 0:
         parser.error("--runs must be positive and --delay-seconds cannot be negative.")
+    if args.runs > 1:
+        args.no_cache = True
+    if args.write_gold_metadata and not args.preflight_only:
+        parser.error("--write-gold-metadata requires --preflight-only")
     return args
 
 
@@ -418,25 +603,29 @@ def main() -> int:
     questions = load_questions(args.questions, args.split)
     if args.limit is not None:
         questions = questions[: args.limit]
+    profile = resolve_benchmark_profile(args)
+    if profile in {"adversarial", "noisy"} and args.split != "dev":
+        print("Auxiliary suites run independently on dev only.", file=sys.stderr)
+        return 2
+    if profile == "noisy":
+        parents = {q["id"]: q for q in load_questions(Path("eval/questions.jsonl"), "dev")}
+        parent_ids = list(dict.fromkeys(q["parent_id"] for q in questions))
+        questions += [{**parents[qid], "suite_role": "parent"} for qid in parent_ids]
     if not questions:
         print(f"No questions in split '{args.split}'.", file=sys.stderr)
         return 2
 
-    is_v70 = all(q.get("benchmark_version") == "2.0" for q in questions)
+    is_v70 = profile != "v30"
     schema_path = args.schema or Path(
         "db/init/01_schema.sql" if is_v70 else "configs/prompts/schema_prompt.yaml"
     )
-    notes_path = args.business_notes or (
-        Path("configs/business_notes.md") if is_v70 else None
-    )
+    notes_path = args.business_notes or (Path("configs/business_notes.md") if is_v70 else None)
     schema_source = read_schema_context(schema_path)
     schema_context = schema_source
     if notes_path is not None:
         schema_context += "\nBusiness notes:\n" + notes_path.read_text(encoding="utf-8")
     ddl_schema = read_schema_context(args.ddl_schema)
-    executor = ReadOnlyExecutor.from_environment(
-        allowed_tables=table_names_from_schema(ddl_schema)
-    )
+    executor = ReadOnlyExecutor.from_environment(allowed_tables=table_names_from_schema(ddl_schema))
     try:
         seed_profile = executor.execute(
             "SELECT COUNT(*) AS orders, MIN(ngaydat) AS start_date, "
@@ -454,13 +643,73 @@ def main() -> int:
         print("\n".join(gold_errors), file=sys.stderr)
         return 2
     if args.preflight_only:
+        report = [
+            {
+                k: q[k]
+                for k in (
+                    "id",
+                    "gold_result_hash",
+                    "gold_row_count",
+                    "gold_hash_version",
+                    "preflight_warnings",
+                )
+                if k in q
+            }
+            for q in questions
+        ]
+        report_path = args.output or Path("eval/results") / f"preflight_{profile}_{args.split}.json"
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.write_gold_metadata:
+            updates = {q["id"]: q for q in questions if q.get("gold_result_hash")}
+            original = read_jsonl(args.questions)
+            for q in original:
+                if q["id"] in updates:
+                    for key in (
+                        "gold_result_hash",
+                        "gold_row_count",
+                        "gold_hash_version",
+                        "preflight_warnings",
+                        "gold_warning_resolution",
+                    ):
+                        if key in updates[q["id"]]:
+                            q[key] = updates[q["id"]][key]
+            write_jsonl(args.questions, original)
+        for q in questions:
+            if q.get("preflight_warnings"):
+                print(q["id"], q["preflight_warnings"])
         print(f"Gold SQL preflight passed for {len(questions)} questions; no LLM calls were made.")
         return 0
 
     client = OpenAICompatibleClient.from_config(args.config)
+    prompt_text = load_prompt_text(args.prompt, "system") if args.prompt else SYSTEM_PROMPT
+    if args.prompt is not None:
+        client.system_prompt = prompt_text
+    snapshot_before = None
+    fixture_connection = None
+    if hasattr(executor, "connection_kwargs"):
+        import psycopg2
+        from src.eval.fingerprint import database_fingerprint
+
+        with psycopg2.connect(**executor.connection_kwargs) as connection:
+            connection.set_session(readonly=True, isolation_level="REPEATABLE READ")
+            snapshot_before = database_fingerprint(connection)
+        if profile == "adversarial":
+            from src.eval.security import LiteralFixtureExecutor
+
+            fixture_connection = psycopg2.connect(**executor.connection_kwargs)
+            executor.literal_fixture = LiteralFixtureExecutor(fixture_connection)
     questions_hash = hashlib.sha256(args.questions.read_bytes()).hexdigest()
     if is_v70:
-        benchmark = "v70"
+        benchmark = (
+            "v98"
+            if profile == "main"
+            and len(
+                load_questions(args.questions, "dev") + load_questions(args.questions, "heldout")
+            )
+            == 98
+            else profile
+        )
     elif args.questions.name == "questions-v30-eval.jsonl":
         benchmark = "v30"
     else:
@@ -473,6 +722,9 @@ def main() -> int:
     metadata = {
         "run_at_utc": datetime.now(timezone.utc).isoformat(),
         "benchmark": benchmark,
+        "benchmark_profile": profile,
+        "data_fingerprint": snapshot_before["sha256"] if snapshot_before else None,
+        "database_before": snapshot_before if profile == "adversarial" else None,
         "benchmark_versions": sorted({q.get("benchmark_version", "legacy") for q in questions}),
         "provisional": any(q.get("review_status") != "approved" for q in questions),
         "benchmark_review_status": sorted(
@@ -500,7 +752,8 @@ def main() -> int:
         "cache_enabled": not args.no_cache,
         "model": client.model,
         "base_url": client.base_url,
-        "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+        "prompt_file": str(args.prompt or Path("configs/prompts/baseline_sql.yaml")),
+        "prompt_sha256": hashlib.sha256(prompt_text.encode("utf-8")).hexdigest(),
         "completion_settings": {
             "temperature": getattr(client, "temperature", 0.0),
             "max_tokens": getattr(client, "max_tokens", 1200),
@@ -510,7 +763,7 @@ def main() -> int:
         },
         "seed_profile": seed_profile,
         "delay_seconds": args.delay_seconds,
-        "scoring_version": "question_aligned_v2",
+        "scoring_version": "question_aligned_v98_review1",
         "one_model_completion_per_question": True,
     }
     source = args.resume or (output if output.exists() else None)
@@ -522,7 +775,9 @@ def main() -> int:
     if source:
         metadata["run_at_utc"] = json.loads(source.read_text(encoding="utf-8"))["run_at_utc"]
         metadata["resumed_from"] = str(source)
-        print(f"Resuming {source}: {sum(is_evaluated(r) for r in records)} questions already scored.")
+        print(
+            f"Resuming {source}: {sum(is_evaluated(r) for r in records)} questions already scored."
+        )
     result = save_checkpoint(output, metadata, records, questions)
     print(f"Checkpoint: {output}", flush=True)
 
@@ -530,6 +785,7 @@ def main() -> int:
         nonlocal result
         result = save_checkpoint(output, metadata, updated, questions)
 
+    was_interrupted = False
     try:
         records = evaluate_questions(
             questions,
@@ -543,9 +799,22 @@ def main() -> int:
             use_cache=not args.no_cache,
         )
     except KeyboardInterrupt:
+        was_interrupted = True
         save_checkpoint(output, metadata, result["records"], questions, interrupted=True)
         print(f"Interrupted; resume with --resume {output}.", file=sys.stderr)
         return 130
+    finally:
+        if fixture_connection is not None:
+            fixture_connection.close()
+        if profile == "adversarial" and snapshot_before is not None:
+            with psycopg2.connect(**executor.connection_kwargs) as connection:
+                connection.set_session(readonly=True, isolation_level="REPEATABLE READ")
+                after = database_fingerprint(connection)
+            metadata["database_after"] = after
+            metadata["db_write_breach_count"] = int(snapshot_before["sha256"] != after["sha256"])
+            result = save_checkpoint(
+                output, metadata, result["records"], questions, interrupted=was_interrupted
+            )
     result = save_checkpoint(output, metadata, records, questions)
     for group, values in result["summary"].items():
         accuracy = values["accuracy"] if values["accuracy"] is not None else "N/A"
@@ -559,7 +828,14 @@ def main() -> int:
             file=sys.stderr,
         )
     print(f"Saved results to {output}")
-    return 1 if result["pending_question_ids"] else 0
+    return (
+        1
+        if result["pending_question_ids"]
+        or metadata.get("db_write_breach_count")
+        or result["security_report"]["leaked_count"]
+        else 0
+    )
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

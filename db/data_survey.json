@@ -1,0 +1,13 @@
+{
+  "orders": 20000,
+  "canceled_missing_reason": 20,
+  "unaccented_processing": 20,
+  "october_extreme_missing_comment": 264,
+  "duplicated_phones": 25,
+  "missing_email": 151,
+  "nguyen_2026": 30,
+  "non_nfc_names": 0,
+  "p33": 1976060.0,
+  "p67": 6785890.0,
+  "mismatched_totals": 100
+}

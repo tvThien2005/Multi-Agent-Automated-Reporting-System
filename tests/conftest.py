@@ -7,6 +7,10 @@ from collections.abc import Iterator
 
 import psycopg2
 import pytest
+from dotenv import load_dotenv
+from pathlib import Path
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
 def _connect(*, reader: bool) -> psycopg2.extensions.connection:

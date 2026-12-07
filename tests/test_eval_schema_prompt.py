@@ -60,7 +60,7 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
     monkeypatch.setattr(
         sys,
         "argv",
-        ["run_eval.py", "--questions", str(questions), "--output", str(output), "--delay-seconds", "0"],
+        ["run_eval.py", "--questions", str(questions), "--benchmark-profile", "v30", "--output", str(output), "--delay-seconds", "0"],
     )
 
     assert run_eval.main() == 0

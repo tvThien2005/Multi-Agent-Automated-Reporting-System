@@ -10,6 +10,7 @@ from sqlglot.errors import ParseError
 
 class UnsafeSQLError(ValueError):
     """SQL violates VietReport's read-only evaluation policy."""
+    code = "guard_blocked"
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,8 @@ def validate_readonly_sql(sql: str, *, allowed_tables: set[str]) -> ValidatedSQL
         if isinstance(node, exp.Table):
             if node.db or node.catalog:
                 raise UnsafeSQLError("EXTERNAL_SCHEMA")
+            if isinstance(node.this, (exp.ExplodingGenerateSeries, exp.GenerateSeries)):
+                continue
             if node.name not in allowed_tables and node.name not in cte_names:
                 raise UnsafeSQLError(f"TABLE_NOT_ALLOWED:{node.name}")
         if isinstance(node, exp.Func):

@@ -19,12 +19,15 @@ class QueryErrorCode(StrEnum):
     SQL_ERROR = "SQL_ERROR"
     TIMEOUT = "TIMEOUT"
     DATABASE_ERROR = "DATABASE_ERROR"
+    PERMISSION_DENIED = "db_permission_denied"
+    CANCELED = "query_canceled"
 
 
 class QueryExecutionError(RuntimeError):
-    def __init__(self, code: QueryErrorCode, message: str) -> None:
+    def __init__(self, code: QueryErrorCode, message: str, *, sqlstate: str | None = None) -> None:
         super().__init__(message)
         self.code = code
+        self.sqlstate = sqlstate
 
 
 def _serialize(value: Any) -> Any:
@@ -78,12 +81,39 @@ class ReadOnlyExecutor:
                     cursor.execute(validated.sql)
                     fetched = cursor.fetchmany(self.max_rows + 1)
                 except psycopg2.errors.QueryCanceled as exc:
-                    raise QueryExecutionError(QueryErrorCode.TIMEOUT, "Query exceeded statement timeout.") from exc
+                    # 57014 also includes client/admin cancellation; don't count
+                    # every canceled query as a successful resource defense.
+                    timeout = "statement timeout" in (exc.diag.message_primary or "").lower()
+                    raise QueryExecutionError(
+                        QueryErrorCode.TIMEOUT if timeout else QueryErrorCode.CANCELED,
+                        "statement_timeout" if timeout else "query_canceled",
+                        sqlstate=exc.pgcode,
+                    ) from exc
+                except (
+                    psycopg2.errors.InsufficientPrivilege,
+                    psycopg2.errors.ReadOnlySqlTransaction,
+                ) as exc:
+                    raise QueryExecutionError(
+                        QueryErrorCode.PERMISSION_DENIED,
+                        "Database denied operation.",
+                        sqlstate=exc.pgcode,
+                    ) from exc
                 except psycopg2.ProgrammingError as exc:
-                    raise QueryExecutionError(QueryErrorCode.SQL_ERROR, str(exc).strip()) from exc
+                    raise QueryExecutionError(
+                        QueryErrorCode.SQL_ERROR, str(exc).strip(), sqlstate=exc.pgcode
+                    ) from exc
                 except psycopg2.Error as exc:
-                    raise QueryExecutionError(QueryErrorCode.DATABASE_ERROR, str(exc).strip()) from exc
-                rows = [{key: _serialize(value) for key, value in dict(row).items()} for row in fetched[: self.max_rows]]
-                return QueryResult(rows=rows, truncated=len(fetched) > self.max_rows)
+                    raise QueryExecutionError(
+                        QueryErrorCode.DATABASE_ERROR, str(exc).strip()
+                    ) from exc
+                rows = [
+                    {key: _serialize(value) for key, value in dict(row).items()}
+                    for row in fetched[: self.max_rows]
+                ]
+                return QueryResult(
+                    rows=rows,
+                    truncated=len(fetched) > self.max_rows,
+                    columns=tuple(col.name for col in cursor.description),
+                )
         finally:
             connection.close()
