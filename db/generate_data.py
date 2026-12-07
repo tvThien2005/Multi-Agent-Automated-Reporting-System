@@ -50,7 +50,7 @@ from psycopg2.extras import execute_values
 load_dotenv()
 
 SEED = 20261112
-ANCHOR_DATE = date(2026, 11, 12)  # "hôm nay" cố định của bộ dữ liệu
+ANCHOR_DATE = date(2026, 11, 12)# "hôm nay" cố định của bộ dữ liệu
 NUM_CUSTOMERS = 3000
 NUM_DUPLICATE_CUSTOMERS = 30
 NUM_PRODUCTS = 150

@@ -478,3 +478,43 @@ def test_custom_plan_allows_subperiod_dates_within_resolved_range_and_rejects_ou
     )
     with pytest.raises(PlannerError, match="outside the resolved periods"):
         _planner(FakeClient([outside, outside])).plan(request)
+
+
+@pytest.mark.parametrize(
+    ("request_vi", "expected_start", "expected_end"),
+    [
+        (
+            "Phân tích sản phẩm bán chạy trong 3 tháng 8,9 và 10.",
+            date(2026, 8, 1),
+            date(2026, 10, 31),
+        ),
+        (
+            "Báo cáo doanh thu từ tháng 5 đến tháng 8 năm 2026",
+            date(2026, 5, 1),
+            date(2026, 8, 31),
+        ),
+    ],
+)
+def test_date_resolution_supports_multi_month_and_month_ranges(
+    request_vi: str, expected_start: date, expected_end: date
+) -> None:
+    periods = resolve_date_ranges(request_vi, date(2026, 11, 12), 30)
+    assert len(periods) == 1
+    assert (periods[0].start, periods[0].end) == (expected_start, expected_end)
+
+
+def test_planner_allows_any_date_within_database_coverage_and_blocks_outside() -> None:
+    request = "Báo cáo sản phẩm từ 15/03/2026 đến 20/06/2026"
+    anchor = date(2026, 11, 12)
+    min_date = date(2025, 11, 13)
+    valid_plan = _plan_payload(request, anchor, "products_returns", [("2026-03-15", "2026-06-20")])
+    plan = _planner(FakeClient([valid_plan])).plan(
+        request, reference_date=anchor, min_order_date=min_date
+    )
+    assert plan.template_ids == ["products_returns"]
+
+    too_early = _plan_payload(request, anchor, "products_returns", [("2025-01-01", "2026-06-20")])
+    with pytest.raises(PlannerError, match="outside the resolved periods"):
+        _planner(FakeClient([too_early, too_early])).plan(
+            request, reference_date=anchor, min_order_date=min_date
+        )
