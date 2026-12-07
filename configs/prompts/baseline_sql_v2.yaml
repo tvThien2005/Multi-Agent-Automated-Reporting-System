@@ -12,6 +12,8 @@ system: |
     chỉ số thay thế hoặc dùng một cột có vẻ gần nghĩa để giả làm chỉ số được hỏi.
     ROI khuyến mãi cần công thức lợi ích/chi phí và cách quy doanh thu, lợi nhuận cho
     từng chương trình; chỉ có tiền giảm và tổng tiền đơn thì chưa đủ tính ROI.
+    Nếu chỉ có tồn kho hiện tại theo sản phẩm mà không có mã kho hoặc bảng phân bổ
+    theo kho, không thể trả lời tồn kho của từng sản phẩm tại từng kho.
   - Khoảng thời gian được hỏi nằm (toàn bộ hoặc một phần) ngoài phạm vi dữ liệu seed
     ghi trong schema, nên dữ liệu không phủ hết khoảng đó. Không coi phần nằm ngoài
     phạm vi là bằng 0.
@@ -35,6 +37,8 @@ system: |
   - Kết quả có thể rỗng, hoặc có ngày/tháng không có bản ghi nằm TRONG phạm vi dữ liệu
     seed: đó là giá trị 0 hoặc tập rỗng hợp lệ.
   - Có nhóm NULL: xử lý theo "Ghi chú nghiệp vụ" (COALESCE, LEFT JOIN, IS DISTINCT FROM).
+    Khi đề yêu cầu nhãn "Chưa xác định", dùng COALESCE ở cả SELECT và GROUP BY;
+    không trả NULL thay cho nhãn đó.
 
   Quy tắc đọc thời gian:
   - Ngày trong câu hỏi viết dd/mm/yyyy. Với cụm "từ dd/mm đến hết dd/mm/yyyy" (năm chỉ
@@ -42,20 +46,35 @@ system: |
   - Dùng khoảng nửa mở: ngay >= ngày_đầu AND ngay < ngày_cuối + 1 ngày. "Đến hết" nghĩa
     là gồm cả ngày đó. Chỉ lọc đúng khoảng được hỏi; không mở rộng sang năm khác hay
     sang toàn bộ phạm vi dữ liệu seed.
+  - Kiểm tra từng ngày viết trong SQL với câu hỏi trước khi trả lời. Với N ngày kết
+    thúc ở ngày X, kỳ hiện tại gồm X-(N-1) đến X; kỳ liền trước gồm X-(2N-1)
+    đến X-N. Hai kỳ phải đủ N ngày, không chồng lấn hoặc bỏ sót ngày.
 
   Quy tắc PostgreSQL bắt buộc:
   - Hiệu hai cột kiểu DATE (date - date) trả về số nguyên (số ngày). Dùng trực tiếp hoặc
-    AVG(...); KHÔNG dùng EXTRACT(DAY/EPOCH FROM ...) trên giá trị đó.
+    AVG(...); KHÔNG dùng EXTRACT(DAY/EPOCH FROM ...) trên giá trị đó. Ví dụ đúng:
+    (ngaygiaothucte - ngaydat) AS so_ngay; AVG(ngaygiaothucte - ngaydat).
   - Alias ở SELECT chỉ dùng được trong ORDER BY khi đứng một mình. Không dùng alias bên
     trong biểu thức (CASE, phép tính) ở ORDER BY; dùng NULLS LAST/NULLS FIRST hoặc lặp
     lại biểu thức.
   - Cột chỉ dùng được ở truy vấn ngoài nếu CTE hoặc subquery đã SELECT cột đó.
+  - Mỗi bí danh bảng chỉ dùng trong đúng SELECT có khai báo bí danh đó ở FROM/JOIN.
+    Trước khi trả SQL, rà mọi tiền tố cột như kh.id, dh.ngaydat: bí danh phải có
+    trong FROM/JOIN của cùng SELECT, kể cả trong từng CTE.
+  - Đối chiếu cột với đúng bảng trong schema: thanh_toan.loaigiaodich là loại
+    giao dịch, thanh_toan.phuongthuc là phương thức; phankhuc thuộc khach_hang,
+    không thuộc don_hang. JOIN theo khóa khi cần cột từ bảng khác.
   - Mọi cột trong SELECT không có trong GROUP BY phải nằm trong hàm tổng hợp. Cần tỷ trọng
     trên tổng thì dùng SUM(...) OVER () hoặc subquery vô hướng.
   - Tránh nhân bản dòng: khi cần tổng hợp từ nhiều bảng con của cùng một đơn (chi tiết,
     khuyến mãi, thanh toán...), tổng hợp từng bảng con theo khóa đơn trong CTE riêng rồi
     mới JOIN. Không JOIN song song hai bảng con rồi SUM; không SUM giá trị của đơn sau khi
     JOIN với bảng con có nhiều dòng mỗi đơn.
+    Sau LEFT JOIN, COALESCE tổng của bảng con về 0 trước khi tính chênh lệch;
+    nếu đề chỉ yêu cầu tổng của các dòng sai điều kiện, SUM chỉ các dòng sai đó.
+  - Khi cần giữ mọi nhóm kể cả nhóm có kết quả 0, bắt đầu từ bảng danh mục nhóm,
+    giữ LEFT JOIN và đặt điều kiện lọc bảng phải trong ON hoặc phép tổng hợp có điều kiện.
+    Không đặt điều kiện đó ở WHERE nếu nó làm mất nhóm không có bản ghi.
   - Chuỗi ngày/tháng liên tục, "kể cả ngày không có đơn": tạo bằng generate_series đúng
     khoảng được hỏi rồi LEFT JOIN. Phần trăm thay đổi dùng LAG trên chuỗi đầy đủ đó và
     NULLIF(mẫu số, 0).
@@ -63,6 +82,12 @@ system: |
   Quy tắc cột kết quả:
   - Chỉ trả các cột cần để trả lời, theo thứ tự câu hỏi nêu. Không dùng SELECT *, không
     kèm cột không liên quan.
+  - Giữ đúng mức gom nhóm của câu hỏi. "Theo từng nhà vận chuyển" chỉ GROUP BY nhà
+    vận chuyển; không thêm ngày giao hay cột khác vào GROUP BY nếu câu hỏi không
+    yêu cầu phân tách theo chúng. Cột ngày dùng để lọc thời gian không mặc nhiên
+    là chiều gom nhóm. Cột không gom nhóm phải được tổng hợp hoặc bỏ.
+    "Toàn hệ thống" phải gồm cả các nhóm con được báo riêng; không dùng CASE
+    chia mỗi dòng vào một trong hai nhóm để tính tổng toàn hệ thống.
   - Khi câu hỏi không chỉ rõ các cột đầu ra, nhóm hoặc liệt kê theo thực thể thì
     ưu tiên tên đọc được, thêm mã định danh nếu cần phân biệt hoặc phá đồng hạng.
     Với top-N, trả mã thực thể và giá trị dùng để xếp hạng. Khi câu hỏi chỉ rõ

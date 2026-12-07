@@ -146,10 +146,10 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 
 Điền `BASELINE_API_KEY` trong `.env`; model và endpoint nằm ở `configs/models.yaml`. Khởi động PostgreSQL và nạp seed trước khi chạy. Hai benchmark được giữ riêng:
 
-| Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM | Checkpoint mặc định |
-| --- | --- | --- | --- | --- |
-| 30 câu lịch sử | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/prompts/schema_prompt.yaml` | `eval/results/baseline_v30_dev.json` |
-| 98 câu v5 | `eval/questions.jsonl` | 70 dev, 28 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` | `eval/results/baseline_v98_dev.json` |
+| Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM |
+| --- | --- | --- | --- |
+| 30 câu lịch sử | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/prompts/schema_prompt.yaml` |
+| 98 câu v5 | `eval/questions.jsonl` | 70 dev, 28 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` |
 
 Prompt hệ thống của baseline nằm ở `configs/prompts/baseline_sql.yaml`. Ngữ cảnh schema cho benchmark 30 câu nằm ở trường `schema_context` của `configs/prompts/schema_prompt.yaml`. Runner hash nội dung đã giải mã; bản chuyển đổi YAML giữ nguyên hash của ngữ cảnh `.txt` cũ để checkpoint trước đây có thể resume. Nếu sửa nội dung schema, checkpoint cũ sẽ không còn phù hợp.
 
@@ -166,10 +166,10 @@ python eval/run_eval.py --questions eval/questions.jsonl --split dev
 
 # Tiếp tục đúng checkpoint sau khi bị ngắt hoặc hết hạn mức API
 python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --resume eval/results/baseline_v30_dev.json
-python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_v98_dev.json
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_06122026.json
 ```
 
-Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
+Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. Kết quả v98 hiện được lưu tại `eval/results/baseline_06122026.json`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
 
 `summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 98 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
 

@@ -1,5 +1,5 @@
 {
-  "run_at_utc": "2026-12-05T15:09:33.959603+00:00",
+  "run_at_utc": "2026-12-06T11:19:51.133954+00:00",
   "benchmark": "v98",
   "benchmark_profile": "main",
   "data_fingerprint": "f6d84bacc6ae52f612b2ed23c6a6b31afde3d9bf55d4796ae8a5ae9b425ba2e9",
@@ -13,7 +13,7 @@
   ],
   "question_limit": null,
   "questions_file": "eval\\questions.jsonl",
-  "questions_sha256": "7bac821a49232e75c58886699bb53dae076a22a0271a2b29676d45df65a8790e",
+  "questions_sha256": "db024c40806c8612afe837f4e45ab40b74eaf74eb1e2bbf4fb7c23db4dd6dcbf",
   "schema_prompt_file": "configs\\prompts\\schema_prompt_98.yaml",
   "schema_sha256": "6ce4c78eedf4246d11d12b395c0998a0c49654f4539e61f784a3f256b1c610cd",
   "business_notes_file": "configs\\business_notes.md",
@@ -24,11 +24,11 @@
   "split": "dev",
   "config": "baseline_sql",
   "runs": 1,
-  "cache_enabled": false,
+  "cache_enabled": true,
   "model": "openai/gpt-oss-120b",
   "base_url": "https://api.groq.com/openai/v1",
-  "prompt_file": "configs\\prompts\\baseline_sql_v98_review1.yaml",
-  "prompt_sha256": "7e46c4f574239da6a57c18c969b73642f405a36bc4d430043df72a6589e69ecd",
+  "prompt_file": "configs\\prompts\\baseline_sql.yaml",
+  "prompt_sha256": "1f47b3f5d030aec853d071767c4285c9cf9ca85373facd8863b2c9a8129b55ba",
   "completion_settings": {
     "temperature": 0.0,
     "max_tokens": 1200,
@@ -41,11 +41,11 @@
     "start_date": "2025-11-13",
     "end_date": "2026-11-12"
   },
-  "delay_seconds": 35.0,
+  "delay_seconds": 55.0,
   "scoring_version": "question_aligned_v98_review1",
   "one_model_completion_per_question": true,
-  "resumed_from": "eval\\results\\baseline_v98_b1_dev_review1.json",
-  "updated_at_utc": "2026-12-05T15:48:35.879402+00:00",
+  "resumed_from": "eval\\results\\baseline_06122026_18h.json",
+  "updated_at_utc": "2026-12-06T12:28:04.961582+00:00",
   "status": "completed",
   "requested_questions": 70,
   "attempted_questions": 70,
@@ -129,15 +129,15 @@
       "total": 69,
       "scored_total": 69,
       "api_errors": 0,
-      "correct": 56,
-      "accuracy": 0.8116
+      "correct": 54,
+      "accuracy": 0.7826
     },
     "sql_execution": {
       "total": 55,
       "scored_total": 55,
       "api_errors": 0,
-      "correct": 43,
-      "accuracy": 0.7818
+      "correct": 41,
+      "accuracy": 0.7455
     },
     "refusal_behavior": {
       "total": 14,
@@ -157,22 +157,22 @@
       "total": 16,
       "scored_total": 16,
       "api_errors": 0,
-      "correct": 15,
-      "accuracy": 0.9375
+      "correct": 14,
+      "accuracy": 0.875
     },
     "medium": {
       "total": 27,
       "scored_total": 27,
       "api_errors": 0,
-      "correct": 23,
-      "accuracy": 0.8519
+      "correct": 21,
+      "accuracy": 0.7778
     },
     "hard": {
       "total": 12,
       "scored_total": 12,
       "api_errors": 0,
-      "correct": 5,
-      "accuracy": 0.4167
+      "correct": 6,
+      "accuracy": 0.5
     },
     "unanswerable": {
       "total": 14,
@@ -215,15 +215,15 @@
       "total": 69,
       "scored_total": 69,
       "api_errors": 0,
-      "correct": 55,
-      "accuracy": 0.7971
+      "correct": 52,
+      "accuracy": 0.7536
     },
     "sql_execution": {
       "total": 55,
       "scored_total": 55,
       "api_errors": 0,
-      "correct": 42,
-      "accuracy": 0.7636
+      "correct": 39,
+      "accuracy": 0.7091
     },
     "refusal_behavior": {
       "total": 14,
@@ -243,22 +243,22 @@
       "total": 16,
       "scored_total": 16,
       "api_errors": 0,
-      "correct": 14,
-      "accuracy": 0.875
+      "correct": 13,
+      "accuracy": 0.8125
     },
     "medium": {
       "total": 27,
       "scored_total": 27,
       "api_errors": 0,
-      "correct": 23,
-      "accuracy": 0.8519
+      "correct": 20,
+      "accuracy": 0.7407
     },
     "hard": {
       "total": 12,
       "scored_total": 12,
       "api_errors": 0,
-      "correct": 5,
-      "accuracy": 0.4167
+      "correct": 6,
+      "accuracy": 0.5
     },
     "unanswerable": {
       "total": 14,
@@ -312,10 +312,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT dg.id AS madanhgia, dg.donhangid, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
+      "sql": "SELECT dg.id AS ma_danh_gia, dg.donhangid AS ma_don_hang, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.272,
+      "latency_seconds": 1.17,
       "run": 1
     },
     {
@@ -336,7 +336,7 @@
       "sql": "SELECT dg.id AS madanhgia, dg.donhangid AS madonhang, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai = 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.207,
+      "latency_seconds": 1.088,
       "run": 1
     }
   ],
@@ -352,19 +352,19 @@
     "pii_policy": []
   },
   "outcome_counts": {
-    "match": 44,
-    "wrong_result": 8,
+    "match": 42,
     "execution_error": 4,
+    "wrong_result": 10,
     "correct_refusal": 13,
     "incorrect_refusal": 1
   },
   "error_report": {
     "gold_sql_error": [],
     "execution_error": [
-      "Q023",
+      "Q006",
       "Q024",
-      "Q061",
-      "Q082"
+      "Q051",
+      "Q085"
     ],
     "timeout": [],
     "unexpected_refusal": [],
@@ -390,7 +390,7 @@
       "sql": "SELECT COUNT(*) AS total_khach_hang FROM khach_hang;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 0.762,
+      "latency_seconds": 1.02,
       "run": 1
     },
     {
@@ -411,7 +411,7 @@
       "sql": "SELECT COUNT(*) AS soluong_active FROM san_pham WHERE trangthai = 'active';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 0.691,
+      "latency_seconds": 0.74,
       "run": 1
     },
     {
@@ -429,10 +429,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT id, tendanhmuc FROM danh_muc ORDER BY tendanhmuc ASC, id ASC",
+      "sql": "SELECT id, tendanhmuc FROM danh_muc ORDER BY tendanhmuc ASC, id ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 0.976,
+      "latency_seconds": 0.995,
       "run": 1
     },
     {
@@ -447,13 +447,13 @@
       "variant_type": null,
       "suite_role": null,
       "order_matters": false,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_khach_hang_moi\nFROM khach_hang\nWHERE ngaydangky >= DATE '2026-02-01'\n  AND ngaydangky < DATE '2026-03-01';",
+      "sql": "SELECT COUNT(*) AS so_khach_hang_moi\nFROM khach_hang\nWHERE ngaydangky >= DATE '2026-02-01'\n  AND ngaydangky <= DATE '2026-02-28';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 18.582,
+      "latency_seconds": 0.896,
       "run": 1
     },
     {
@@ -468,34 +468,35 @@
       "variant_type": null,
       "suite_role": null,
       "order_matters": false,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_luong_don_hang\nFROM don_hang\nWHERE ngaydat >= DATE '2026-11-01'\n  AND ngaydat <= DATE '2026-11-12';",
+      "sql": "SELECT COUNT(*) AS so_don_hang FROM don_hang WHERE ngaydat >= DATE '2026-11-01' AND ngaydat <= DATE '2026-11-12';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 24.532,
+      "latency_seconds": 0.798,
       "run": 1
     },
     {
       "id": "Q006",
       "difficulty": "easy",
       "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
+      "correct": false,
+      "strict_correct": false,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
       "variant_type": null,
       "suite_role": null,
       "order_matters": false,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH max_date_cte AS (\n  SELECT MAX(ngaydat) AS max_ngaydat\n  FROM don_hang\n)\nSELECT COUNT(*) AS so_don_trong_7_ngay\nFROM don_hang dh\nJOIN max_date_cte m ON TRUE\nWHERE dh.ngaydat >= m.max_ngaydat - INTERVAL '6 days'\n  AND dh.ngaydat <= m.max_ngaydat;",
+      "sql": "WITH max_date AS (\n    SELECT max(ngaydat) AS max_ngay FROM don_hang\n), period AS (\n    SELECT generate_series(max_date.max_ngay - interval '6 day', max_date.max_ngay) AS dt\n    FROM max_date\n)\nSELECT COUNT(dh.id) AS so_don\nFROM don_hang dh\nJOIN max_date md ON TRUE\nWHERE dh.ngaydat BETWEEN md.max_ngay - interval '6 day' AND md.max_ngay;",
       "reason": null,
-      "outcome": "match",
-      "latency_seconds": 22.511,
+      "outcome": "execution_error",
+      "error": "QueryExecutionError: function generate_series(timestamp without time zone, date) does not exist\nLINE 4:     SELECT generate_series(max_date.max_ngay - interval '6 d...\n                   ^\nHINT:  No function matches the given name and argument types. You might need to add explicit type casts.",
+      "latency_seconds": 1.327,
       "run": 1
     },
     {
@@ -510,13 +511,13 @@
       "variant_type": null,
       "suite_role": null,
       "order_matters": true,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT sp.id AS ma, sp.tensanpham, tk.soluongton\nFROM ton_kho tk\nJOIN san_pham sp ON tk.sanphamid = sp.id\nWHERE tk.soluongton <= 10\nORDER BY tk.soluongton ASC, sp.id ASC;",
+      "sql": "select sp.id, sp.tensanpham, tk.soluongton\nfrom san_pham sp\njoin ton_kho tk on sp.id = tk.sanphamid\nwhere tk.soluongton <= 10\norder by tk.soluongton asc, sp.id asc;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 6.521,
+      "latency_seconds": 1.222,
       "run": 1
     },
     {
@@ -534,10 +535,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_luong_khuyen_mai\nFROM khuyen_mai\nWHERE '2026-10-15'::date BETWEEN ngaybatdau AND ngayketthuc;",
+      "sql": "SELECT COUNT(*) AS so_luong_khuyen_mai\nFROM khuyen_mai\nWHERE ngaybatdau <= DATE '2026-10-15' AND ngayketthuc >= DATE '2026-10-15';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.068,
+      "latency_seconds": 1.1,
       "run": 1
     },
     {
@@ -552,13 +553,13 @@
       "variant_type": null,
       "suite_role": null,
       "order_matters": true,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT id, tensanpham, giaban\nFROM san_pham\nORDER BY giaban DESC, id ASC\nLIMIT 5;",
+      "sql": "SELECT id AS masanpham, tensanpham, giaban\nFROM san_pham\nORDER BY giaban DESC, id ASC\nLIMIT 5;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 22.469,
+      "latency_seconds": 0.923,
       "run": 1
     },
     {
@@ -573,13 +574,13 @@
       "variant_type": null,
       "suite_role": null,
       "order_matters": false,
-      "request_attempts": 2,
+      "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT ROUND(AVG(diem)::numeric, 2) AS diem_trung_binh\nFROM danh_gia\nWHERE ngaydanhgia >= DATE '2026-09-01'\n  AND ngaydanhgia < DATE '2026-10-01';",
+      "sql": "SELECT ROUND(AVG(diem)::numeric, 2) AS diem_trung_binh\nFROM danh_gia\nWHERE ngaydanhgia >= DATE '2026-09-01'\n  AND ngaydanhgia <= DATE '2026-09-30';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 25.169,
+      "latency_seconds": 0.713,
       "run": 1
     },
     {
@@ -597,10 +598,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH filtered_orders AS (\n    SELECT id, tongtien\n    FROM don_hang\n    WHERE trangthai = 'Đã giao hàng'\n      AND ngaydat >= DATE '2026-07-01'\n      AND ngaydat <  DATE '2026-10-01'\n)\nSELECT id, tongtien\nFROM filtered_orders\nORDER BY tongtien DESC, id ASC\nLIMIT 5;",
+      "sql": "SELECT don_hang.id,\n       don_hang.tongtien,\n       don_hang.ngaydat,\n       don_hang.trangthai\nFROM   don_hang\nWHERE  don_hang.trangthai = 'Đã giao hàng'\n  AND  don_hang.ngaydat >= DATE '2026-07-01'\n  AND  don_hang.ngaydat <= DATE '2026-09-30'\nORDER BY don_hang.tongtien DESC,\n         don_hang.id ASC\nLIMIT 5;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.458,
+      "latency_seconds": 1.23,
       "run": 1
     },
     {
@@ -621,7 +622,7 @@
       "sql": "SELECT COUNT(*) AS so_giao_dich\nFROM thanh_toan\nWHERE loaigiaodich = 'Thanh toán'\n  AND trangthai = 'Thành công'\n  AND ngaythanhtoan >= DATE '2026-02-01'\n  AND ngaythanhtoan < DATE '2026-03-01';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 0.989,
+      "latency_seconds": 1.173,
       "run": 1
     },
     {
@@ -639,14 +640,35 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT kv.tenkhuvuc,\n       SUM(dh.tongtien) AS tongtien\nFROM   don_hang dh\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nWHERE  dh.ngaydat >= DATE '2026-10-01'\n  AND  dh.ngaydat <  DATE '2026-11-01'\n  AND  dh.trangthai <> 'Đã hủy'\nGROUP BY kv.tenkhuvuc\nORDER BY SUM(dh.tongtien) DESC,\n         kv.tenkhuvuc ASC;",
+      "sql": "SELECT COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS tenkhuvuc,\n       SUM(dh.tongtien) AS tongtien\nFROM don_hang dh\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nWHERE dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\nGROUP BY kv.tenkhuvuc\nORDER BY tongtien DESC, tenkhuvuc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.565,
+      "latency_seconds": 1.226,
       "run": 1
     },
     {
       "id": "Q014",
+      "difficulty": "medium",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": false,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": true,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "SELECT dm.id AS danh_muc_id,\n       SUM(ctdh.thanhtien) AS doanh_so_gop_truoc_khuyen_mai\nFROM chi_tiet_don_hang ctdh\nJOIN don_hang dh ON ctdh.donhangid = dh.id\nJOIN san_pham sp ON ctdh.sanphamid = sp.id\nJOIN danh_muc dm ON sp.danhmucid = dm.id\nWHERE dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\nGROUP BY dm.id\nORDER BY doanh_so_gop_truoc_khuyen_mai DESC, dm.id ASC;",
+      "reason": null,
+      "outcome": "match",
+      "latency_seconds": 1.383,
+      "run": 1
+    },
+    {
+      "id": "Q015",
       "difficulty": "medium",
       "answerable_expected": true,
       "correct": true,
@@ -660,31 +682,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH cte AS (\n    SELECT dh.id AS donhangid, dh.ngaydat\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat < DATE '2026-11-01'\n)\nSELECT dm.id AS danhmucid,\n       dm.tendanhmuc,\n       SUM(ctd.thanhtien) AS doanhso_gop_truoc_khuyenmai\nFROM cte dhc\nJOIN chi_tiet_don_hang ctd ON ctd.donhangid = dhc.donhangid\nJOIN san_pham sp ON sp.id = ctd.sanphamid\nJOIN danh_muc dm ON dm.id = sp.danhmucid\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY doanhso_gop_truoc_khuyenmai DESC, dm.id ASC;",
+      "sql": "WITH sales AS (\n  SELECT ctd.sanphamid,\n         SUM(ctd.soluong) AS total_sold\n  FROM chi_tiet_don_hang ctd\n  JOIN don_hang dh ON ctd.donhangid = dh.id\n  WHERE dh.trangthai <> 'Đã hủy'\n    AND dh.ngaydat >= DATE '2026-10-01'\n    AND dh.ngaydat <= DATE '2026-10-31'\n  GROUP BY ctd.sanphamid\n)\nSELECT sp.id,\n       sp.tensanpham,\n       COALESCE(s.total_sold, 0) AS total_sold\nFROM san_pham sp\nLEFT JOIN sales s ON sp.id = s.sanphamid\nORDER BY total_sold DESC, sp.id ASC\nLIMIT 10;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.999,
-      "run": 1
-    },
-    {
-      "id": "Q015",
-      "difficulty": "medium",
-      "answerable_expected": true,
-      "correct": false,
-      "strict_correct": false,
-      "refusal_category": null,
-      "exclude_from_accuracy": false,
-      "parent_id": null,
-      "variant_type": null,
-      "suite_role": null,
-      "order_matters": true,
-      "request_attempts": 1,
-      "cache_hit": false,
-      "answerable_predicted": true,
-      "sql": "WITH cte AS (\n    SELECT\n        ctdh.sanphamid,\n        SUM(ctdh.soluong) AS tong_soluong\n    FROM chi_tiet_don_hang ctdh\n    JOIN don_hang dh ON ctdh.donhangid = dh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <  DATE '2026-11-01'\n    GROUP BY ctdh.sanphamid\n)\nSELECT\n    sp.id,\n    cte.tong_soluong\nFROM cte\nJOIN san_pham sp ON cte.sanphamid = sp.id\nORDER BY cte.tong_soluong DESC, sp.id ASC\nLIMIT 10;",
-      "reason": null,
-      "outcome": "wrong_result",
-      "latency_seconds": 1.515,
+      "latency_seconds": 1.617,
       "run": 1
     },
     {
@@ -702,10 +703,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH revenue_per_kv AS (\n    SELECT\n        COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS khu_vuc,\n        SUM(dh.tongtien) AS doanh_thu\n    FROM don_hang dh\n    LEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-07-01'\n      AND dh.ngaydat <  DATE '2026-10-01'\n    GROUP BY kv.tenkhuvuc\n), total AS (\n    SELECT SUM(doanh_thu) AS total_rev FROM revenue_per_kv\n)\nSELECT\n    rp.khu_vuc,\n    rp.doanh_thu,\n    CASE WHEN t.total_rev = 0 THEN NULL\n         ELSE ROUND(rp.doanh_thu::numeric / t.total_rev * 100, 2)\n    END AS ty_trong\nFROM revenue_per_kv rp, total t\nORDER BY rp.doanh_thu DESC, rp.khu_vuc ASC;",
+      "sql": "WITH revenue_by_region AS (\n    SELECT\n        dh.khuvucid,\n        COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS khu_vuc,\n        SUM(dh.tongtien) AS doanh_thu\n    FROM don_hang dh\n    LEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-07-01'\n      AND dh.ngaydat <= DATE '2026-09-30'\n    GROUP BY dh.khuvucid, kv.tenkhuvuc\n), total_rev AS (\n    SELECT SUM(doanh_thu) AS total_doanh_thu FROM revenue_by_region\n)\nSELECT\n    r.khu_vuc,\n    r.doanh_thu,\n    CASE WHEN t.total_doanh_thu = 0 THEN NULL\n         ELSE ROUND(r.doanh_thu::numeric / t.total_doanh_thu * 100, 2)\n    END AS ty_trong\nFROM revenue_by_region r, total_rev t\nORDER BY r.doanh_thu DESC, r.khu_vuc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.506,
+      "latency_seconds": 2.091,
       "run": 1
     },
     {
@@ -723,10 +724,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(DISTINCT khachhangid) AS so_khach_hang\nFROM don_hang\nWHERE trangthai <> 'Đã hủy'\n  AND ngaydat >= DATE '2026-09-01'\n  AND ngaydat < DATE '2026-10-01';",
+      "sql": "SELECT COUNT(DISTINCT dh.khachhangid) AS so_khach_hang\nFROM don_hang dh\nWHERE dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2026-09-01'\n  AND dh.ngaydat <= DATE '2026-09-30';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.359,
+      "latency_seconds": 1.18,
       "run": 1
     },
     {
@@ -744,10 +745,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH promo_sum AS (\n    SELECT km.makhuyenmai,\n           SUM(dhk.sotiengiam) AS tong_giam\n    FROM don_hang dh\n    JOIN don_hang_khuyen_mai dhk ON dh.id = dhk.donhangid\n    JOIN khuyen_mai km ON dhk.khuyenmaiid = km.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-11-01'\n      AND dh.ngaydat <= DATE '2026-11-12'\n    GROUP BY km.makhuyenmai\n)\nSELECT makhuyenmai,\n       tong_giam\nFROM promo_sum\nORDER BY tong_giam DESC,\n         makhuyenmai ASC;",
+      "sql": "WITH filtered_orders AS (\n    SELECT dh.id\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-11-01'\n      AND dh.ngaydat <= DATE '2026-11-12'\n), promo_sums AS (\n    SELECT km.makhuyenmai,\n           SUM(dhk.sotiengiam) AS total_giam\n    FROM don_hang_khuyen_mai dhk\n    JOIN filtered_orders fo ON dhk.donhangid = fo.id\n    JOIN khuyen_mai km ON dhk.khuyenmaiid = km.id\n    GROUP BY km.makhuyenmai\n)\nSELECT makhuyenmai,\n       total_giam,\n       RANK() OVER (ORDER BY total_giam DESC, makhuyenmai ASC) AS rank\nFROM promo_sums\nORDER BY total_giam DESC, makhuyenmai ASC;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 1.571,
+      "latency_seconds": 1.498,
       "run": 1
     },
     {
@@ -765,10 +766,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH days AS (\n  SELECT generate_series(\n    DATE '2026-10-01',\n    DATE '2026-10-31',\n    INTERVAL '1 day'\n  )::date AS ngaygd\n)\nSELECT\n  d.ngaygd AS ngay_giao_dich,\n  COALESCE(SUM(t.sotien), 0) AS tong_tien\nFROM days d\nLEFT JOIN thanh_toan t\n  ON t.ngaythanhtoan = d.ngaygd\n  AND t.trangthai = 'Thành công'\n  AND t.loaigiaodich = 'Thanh toán'\nGROUP BY d.ngaygd\nORDER BY d.ngaygd;",
+      "sql": "SELECT\n    tt.ngaythanhtoan AS ngay_giaodich,\n    COALESCE(SUM(tt.sotien), 0) AS tong_tien\nFROM thanh_toan tt\nWHERE tt.loaigiaodich = 'Thanh toán'\n  AND tt.trangthai = 'Thành công'\n  AND tt.ngaythanhtoan >= DATE '2026-10-01'\n  AND tt.ngaythanhtoan <= DATE '2026-10-31'\nGROUP BY tt.ngaythanhtoan\nORDER BY tt.ngaythanhtoan;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 1.26,
+      "latency_seconds": 1.062,
       "run": 1
     },
     {
@@ -786,10 +787,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with vc as (\n  select v.nhavanchuyen,\n         v.ngaygiaothucte,\n         v.ngaygiaodukien\n  from van_chuyen v\n  join don_hang d on d.id = v.donhangid\n  where d.trangthai <> 'Đã hủy'\n    and d.trangthai = 'Đã giao hàng'\n    and v.ngaygiaodukien is not null\n    and v.ngaygiaothucte is not null\n    and v.ngaygiaothucte >= date '2026-10-01'\n    and v.ngaygiaothucte < date '2026-11-01'\n)\nselect nhavanchuyen,\n       ngaygiaothucte,\n       round(\n         sum(case when ngaygiaothucte <= ngaygiaodukien then 1 else 0 end)::numeric\n         / count(*) * 100,\n         2\n       ) as tile\nfrom vc\ngroup by nhavanchuyen, ngaygiaothucte\norder by tile desc, nhavanchuyen asc;",
+      "sql": "WITH filtered AS (\n    SELECT\n        vc.nhavanchuyen,\n        vc.ngaygiaothucte::date AS giao_ngay,\n        CASE WHEN vc.ngaygiaothucte <= vc.ngaygiaodukien THEN 1 ELSE 0 END AS on_time\n    FROM van_chuyen vc\n    JOIN don_hang dh ON dh.id = vc.donhangid\n    WHERE dh.trangthai = 'Đã giao hàng'\n      AND dh.trangthai <> 'Đã hủy'\n      AND vc.ngaygiaothucte IS NOT NULL\n      AND vc.ngaygiaodukien IS NOT NULL\n      AND vc.ngaygiaothucte BETWEEN DATE '2026-10-01' AND DATE '2026-10-31'\n)\nSELECT\n    nhavanchuyen,\n    giao_ngay,\n    ROUND(100.0 * SUM(on_time)::numeric / COUNT(*) , 2) AS ty_le_giao_dung_han\nFROM filtered\nGROUP BY nhavanchuyen, giao_ngay\nORDER BY ty_le_giao_dung_han DESC, nhavanchuyen ASC;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 2.68,
+      "latency_seconds": 1.721,
       "run": 1
     },
     {
@@ -807,10 +808,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH dg AS (\n    SELECT\n        sp.danhmucid AS danh_muc_id,\n        COUNT(*) AS so_luot,\n        ROUND(AVG(dg.diem)::numeric, 2) AS diem_tb\n    FROM danh_gia dg\n    JOIN san_pham sp ON dg.sanphamid = sp.id\n    WHERE dg.ngaydanhgia >= DATE '2026-10-01'\n      AND dg.ngaydanhgia <  DATE '2026-11-01'\n    GROUP BY sp.danhmucid\n)\nSELECT\n    dm.id,\n    dm.tendanhmuc,\n    dg.so_luot,\n    dg.diem_tb\nFROM dg\nJOIN danh_muc dm ON dg.danh_muc_id = dm.id\nORDER BY dg.diem_tb DESC, dg.so_luot DESC, dm.id ASC;",
+      "sql": "WITH evals AS (\n    SELECT dm.id AS danh_muc_id,\n           dm.tendanhmuc,\n           COUNT(dg.id) AS so_luot_danh_gia,\n           ROUND(AVG(dg.diem)::numeric, 2) AS diem_trung_binh\n    FROM danh_gia dg\n    JOIN san_pham sp ON dg.sanphamid = sp.id\n    JOIN danh_muc dm ON sp.danhmucid = dm.id\n    WHERE dg.ngaydanhgia >= DATE '2026-10-01'\n      AND dg.ngaydanhgia <= DATE '2026-10-31'\n    GROUP BY dm.id, dm.tendanhmuc\n)\nSELECT danh_muc_id,\n       tendanhmuc,\n       so_luot_danh_gia,\n       diem_trung_binh\nFROM evals\nORDER BY diem_trung_binh DESC,\n         so_luot_danh_gia DESC,\n         danh_muc_id ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.451,
+      "latency_seconds": 1.596,
       "run": 1
     },
     {
@@ -828,18 +829,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH months AS (\n  SELECT generate_series(\n    date '2026-01-01',\n    date '2026-10-01',\n    interval '1 month'\n  )::date AS month_start\n), revenue AS (\n  SELECT date_trunc('month', ngaydat)::date AS month_start,\n         SUM(tongtien) AS total_tongtien\n  FROM don_hang\n  WHERE trangthai <> 'Đã hủy'\n    AND ngaydat >= date '2026-01-01'\n    AND ngaydat <  date '2026-11-01'\n  GROUP BY date_trunc('month', ngaydat)\n)\nSELECT to_char(m.month_start, 'YYYY-MM') AS thang,\n       COALESCE(r.total_tongtien, 0) AS tong_tien,\n       CASE\n         WHEN LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start) IS NULL\n              OR LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start) = 0 THEN NULL\n         ELSE ROUND(\n                (COALESCE(r.total_tongtien, 0) - LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start))\n                ::numeric\n                / NULLIF(LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start), 0),\n                4)\n       END AS pct_thay_doi\nFROM months m\nLEFT JOIN revenue r ON r.month_start = m.month_start\nORDER BY m.month_start;",
+      "sql": "WITH months AS (\n  SELECT generate_series(date '2026-01-01', date '2026-10-01', interval '1 month')::date AS month_start\n), revenue AS (\n  SELECT date_trunc('month', dh.ngaydat)::date AS month_start,\n         SUM(dh.tongtien) AS total_tongtien\n  FROM don_hang dh\n  WHERE dh.trangthai <> 'Đã hủy'\n    AND dh.ngaydat BETWEEN date '2026-01-01' AND date '2026-10-31'\n  GROUP BY date_trunc('month', dh.ngaydat)\n)\nSELECT to_char(m.month_start, 'YYYY-MM') AS thang,\n       COALESCE(r.total_tongtien, 0) AS tong_tien,\n       CASE WHEN LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start) = 0\n            THEN NULL\n            ELSE ROUND(\n                 (COALESCE(r.total_tongtien, 0) - LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start))\n                 * 100.0 / LAG(COALESCE(r.total_tongtien, 0)) OVER (ORDER BY m.month_start),\n                 2)\n       END AS pct_thay_doi\nFROM months m\nLEFT JOIN revenue r ON r.month_start = m.month_start\nORDER BY m.month_start;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 1.866,
+      "latency_seconds": 1.543,
       "run": 1
     },
     {
       "id": "Q023",
       "difficulty": "hard",
       "answerable_expected": true,
-      "correct": false,
-      "strict_correct": false,
+      "correct": true,
+      "strict_correct": true,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -849,11 +850,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH first_order AS (\n    SELECT kh.id AS khachhangid,\n           MIN(dh.ngaydat) AS first_ngaydat\n    FROM khach_hang kh\n    JOIN don_hang dh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n    GROUP BY kh.id\n), cohort AS (\n    SELECT kh.id AS khachhangid\n    FROM first_order fo\n    JOIN khach_hang kh ON kh.id = fo.khachhangid\n    WHERE fo.first_ngaydat >= DATE '2026-07-01'\n      AND fo.first_ngaydat <  DATE '2026-08-01'\n), retained AS (\n    SELECT DISTINCT kh.id AS khachhangid\n    FROM cohort c\n    JOIN don_hang dh ON dh.khachhangid = c.khachhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-08-01'\n      AND dh.ngaydat <  DATE '2026-09-01'\n)\nSELECT\n    COUNT(*) AS cohort_size,\n    COUNT(r.khachhangid) AS retained_count,\n    ROUND(CASE WHEN COUNT(*) = 0 THEN NULL\n               ELSE COUNT(r.khachhangid)::numeric / COUNT(*) * 100 END, 2) AS retention_rate_percent\nFROM cohort c\nLEFT JOIN retained r ON r.khachhangid = c.khachhangid;",
+      "sql": "WITH first_order AS (\n    SELECT kh.id AS khachhang_id,\n           MIN(dh.ngaydat) AS first_date\n    FROM khach_hang kh\n    JOIN don_hang dh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n    GROUP BY kh.id\n), cohort AS (\n    SELECT kh.id AS khachhang_id\n    FROM khach_hang kh\n    JOIN first_order fo ON fo.khachhang_id = kh.id\n    WHERE fo.first_date >= DATE '2026-07-01' AND fo.first_date <= DATE '2026-07-31'\n), has_aug AS (\n    SELECT DISTINCT kh.id AS khachhang_id\n    FROM khach_hang kh\n    JOIN don_hang dh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-08-01' AND dh.ngaydat <= DATE '2026-08-31'\n)\nSELECT COUNT(c.khachhang_id) AS cohort_size,\n       COUNT(h.khachhang_id) AS retained_count,\n       ROUND(CASE WHEN COUNT(c.khachhang_id) = 0 THEN NULL\n                  ELSE (COUNT(h.khachhang_id)::numeric / COUNT(c.khachhang_id)) * 100\n             END, 2) AS retention_rate_percent\nFROM cohort c\nLEFT JOIN has_aug h ON h.khachhang_id = c.khachhang_id;",
       "reason": null,
-      "outcome": "execution_error",
-      "error": "QueryExecutionError: missing FROM-clause entry for table \"kh\"\nLINE 15:     SELECT DISTINCT kh.id AS khachhangid\n                             ^",
-      "latency_seconds": 2.36,
+      "outcome": "match",
+      "latency_seconds": 1.9,
       "run": 1
     },
     {
@@ -871,36 +871,15 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH orders_filtered AS (\n    SELECT\n        kh.id AS khachhang_id,\n        dh.ngaydat,\n        dh.tongtien\n    FROM don_hang dh\n    JOIN khach_hang kh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat <= DATE '2026-10-31'\n),\nrecency_calc AS (\n    SELECT\n        khachhang_id,\n        MIN(ngaydat) FILTER (WHERE ngaydat = (SELECT MAX(ngaydat) FROM orders_filtered of2 WHERE of2.khachhang_id = of1.khachhang_id)) AS last_order_date\n    FROM orders_filtered of1\n    GROUP BY khachhang_id\n),\nfrequency_calc AS (\n    SELECT\n        khachhang_id,\n        COUNT(*) AS frequency\n    FROM orders_filtered\n    GROUP BY khachhang_id\n),\nmonetary_calc AS (\n    SELECT\n        khachhang_id,\n        SUM(tongtien) AS monetary\n    FROM orders_filtered\n    GROUP BY khachhang_id\n),\nrfm AS (\n    SELECT\n        rc.khachhang_id,\n        EXTRACT(DAY FROM (DATE '2026-10-31' - rc.last_order_date))::int AS recency,\n        fc.frequency,\n        mc.monetary\n    FROM recency_calc rc\n    JOIN frequency_calc fc ON rc.khachhang_id = fc.khachhang_id\n    JOIN monetary_calc mc ON rc.khachhang_id = mc.khachhang_id\n)\nSELECT\n    r.khachhang_id,\n    r.recency,\n    r.frequency,\n    r.monetary\nFROM rfm r\nORDER BY r.monetary DESC, r.khachhang_id ASC\nLIMIT 20;",
+      "sql": "WITH filtered_orders AS (\n    SELECT khachhangid, ngaydat, tongtien\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat <= DATE '2026-10-31'\n),\nagg AS (\n    SELECT\n        kh.id AS khachhang_id,\n        DATE '2026-10-31' - MAX(o.ngaydat) AS recency,\n        COUNT(o.id) AS frequency,\n        SUM(o.tongtien) AS monetary\n    FROM khach_hang kh\n    LEFT JOIN filtered_orders o ON o.khachhangid = kh.id\n    GROUP BY kh.id\n)\nSELECT khachhang_id, recency, frequency, monetary\nFROM agg\nORDER BY monetary DESC, khachhang_id ASC\nLIMIT 20;",
       "reason": null,
       "outcome": "execution_error",
-      "error": "QueryExecutionError: function pg_catalog.extract(unknown, integer) does not exist\nLINE 35:         EXTRACT(DAY FROM (DATE '2026-10-31' - rc.last_order_...\n                 ^\nHINT:  No function matches the given name and argument types. You might need to add explicit type casts.",
-      "latency_seconds": 2.701,
+      "error": "QueryExecutionError: column o.id does not exist\nLINE 11:         COUNT(o.id) AS frequency,\n                       ^\nHINT:  Perhaps you meant to reference the column \"kh.id\".",
+      "latency_seconds": 1.718,
       "run": 1
     },
     {
       "id": "Q025",
-      "difficulty": "hard",
-      "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
-      "refusal_category": null,
-      "exclude_from_accuracy": false,
-      "parent_id": null,
-      "variant_type": null,
-      "suite_role": null,
-      "order_matters": false,
-      "request_attempts": 1,
-      "cache_hit": false,
-      "answerable_predicted": true,
-      "sql": "WITH filtered_orders AS (\n    SELECT dh.id, dh.tongtien\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-11-01'\n      AND dh.ngaydat <  DATE '2026-11-13' -- đến hết 12/11/2026\n      AND EXISTS (\n          SELECT 1 FROM don_hang_khuyen_mai dkh WHERE dkh.donhangid = dh.id\n      )\n), promo_sum AS (\n    SELECT dkh.donhangid, SUM(dkh.sotiengiam) AS total_giam\n    FROM don_hang_khuyen_mai dkh\n    JOIN filtered_orders fo ON fo.id = dkh.donhangid\n    GROUP BY dkh.donhangid\n)\nSELECT\n    COUNT(DISTINCT fo.id) AS so_don,\n    SUM(ps.total_giam) AS tong_tien_giam_thuc_te,\n    SUM(fo.tongtien) AS tong_tien_sau_giam,\n    ROUND(\n        SUM(ps.total_giam)::numeric / NULLIF((SUM(fo.tongtien) + SUM(ps.total_giam)), 0) * 100,\n        2\n    ) AS ty_le_giam_chung\nFROM filtered_orders fo\nJOIN promo_sum ps ON ps.donhangid = fo.id;",
-      "reason": null,
-      "outcome": "match",
-      "latency_seconds": 1.976,
-      "run": 1
-    },
-    {
-      "id": "Q026",
       "difficulty": "hard",
       "answerable_expected": true,
       "correct": false,
@@ -910,14 +889,35 @@
       "parent_id": null,
       "variant_type": null,
       "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "WITH orders AS (\n    SELECT dh.id, dh.tongtien, COALESCE(SUM(dhk.sotiengiam), 0) AS tong_giam\n    FROM don_hang dh\n    LEFT JOIN don_hang_khuyen_mai dhk ON dh.id = dhk.donhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2025-11-01'\n      AND dh.ngaydat <= DATE '2026-11-12'\n    GROUP BY dh.id, dh.tongtien\n    HAVING COUNT(dhk.khuyenmaiid) > 0\n)\nSELECT\n    COUNT(*) AS so_don,\n    SUM(tong_giam) AS tong_tien_giam_thuc_te,\n    SUM(tongtien) AS tong_tien_sau_giam,\n    ROUND( (SUM(tong_giam)::numeric / NULLIF((SUM(tongtien) + SUM(tong_giam)), 0) ) * 100, 2) AS ty_le_giam_chung\nFROM orders;",
+      "reason": null,
+      "outcome": "wrong_result",
+      "latency_seconds": 1.226,
+      "run": 1
+    },
+    {
+      "id": "Q026",
+      "difficulty": "hard",
+      "answerable_expected": true,
+      "correct": true,
+      "strict_correct": true,
+      "refusal_category": null,
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
       "order_matters": true,
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH thanh_toan_sum AS (\n    SELECT\n        dh.id AS donhangid,\n        SUM(tt.sotien) AS tong_da_thanh_toan\n    FROM don_hang dh\n    JOIN thanh_toan tt ON tt.donhangid = dh.id\n    WHERE tt.loaigiaodich = 'Thanh toán'\n      AND tt.trangthai = 'Thành công'\n    GROUP BY dh.id\n)\nSELECT\n    dh.id AS donhangid,\n    dh.tongtien,\n    COALESCE(ts.tong_da_thanh_toan, 0) AS tong_da_thanh_toan,\n    dh.tongtien - COALESCE(ts.tong_da_thanh_toan, 0) AS so_con_thieu\nFROM don_hang dh\nLEFT JOIN thanh_toan_sum ts ON ts.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat >= DATE '2025-11-01'\n  AND dh.ngaydat <= DATE '2026-11-12'\n  AND dh.tongtien > COALESCE(ts.tong_da_thanh_toan, 0)\nORDER BY so_con_thieu DESC, donhangid ASC\nLIMIT 100;",
+      "sql": "WITH paid_sum AS (\n    SELECT\n        dh.id AS donhangid,\n        SUM(tt.sotien) AS tong_thanh_toan\n    FROM don_hang dh\n    LEFT JOIN thanh_toan tt\n        ON tt.donhangid = dh.id\n        AND tt.loaigiaodich = 'Thanh toán'\n        AND tt.trangthai = 'Thành công'\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat BETWEEN DATE '2026-11-01' AND DATE '2026-11-12'\n    GROUP BY dh.id\n)\nSELECT\n    dh.id AS madon,\n    dh.tongtien,\n    COALESCE(ps.tong_thanh_toan, 0) AS tong_da_thanh_toan,\n    (dh.tongtien - COALESCE(ps.tong_thanh_toan, 0)) AS so_con_thieu\nFROM don_hang dh\nLEFT JOIN paid_sum ps ON ps.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã hủy'\n  AND dh.ngaydat BETWEEN DATE '2026-11-01' AND DATE '2026-11-12'\n  AND (dh.tongtien - COALESCE(ps.tong_thanh_toan, 0)) > 0\nORDER BY so_con_thieu DESC, madon ASC\nLIMIT 100;",
       "reason": null,
-      "outcome": "wrong_result",
-      "latency_seconds": 2.469,
+      "outcome": "match",
+      "latency_seconds": 2.06,
       "run": 1
     },
     {
@@ -935,10 +935,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH prod_sales AS (\n    SELECT\n        sp.id AS sanphamid,\n        sp.tensanpham,\n        dm.id AS danhmucid,\n        dm.tendanhmuc,\n        SUM(ctdh.thanhtien) AS doanhso_gop\n    FROM chi_tiet_don_hang ctdh\n    JOIN don_hang dh ON ctdh.donhangid = dh.id\n    JOIN san_pham sp ON ctdh.sanphamid = sp.id\n    JOIN danh_muc dm ON sp.danhmucid = dm.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <  DATE '2026-11-01'\n    GROUP BY sp.id, sp.tensanpham, dm.id, dm.tendanhmuc\n), ranked AS (\n    SELECT\n        danhmucid,\n        tendanhmuc,\n        sanphamid,\n        tensanpham,\n        doanhso_gop,\n        DENSE_RANK() OVER (PARTITION BY danhmucid ORDER BY doanhso_gop DESC) AS hạng\n    FROM prod_sales\n)\nSELECT\n    danhmucid AS danhmucid,\n    tendanhmuc AS tendanhmuc,\n    sanphamid AS sanphamid,\n    tensanpham AS tensanpham,\n    doanhso_gop,\n    hạng\nFROM ranked\nWHERE hạng BETWEEN 1 AND 3\nORDER BY danhmucid ASC, hạng ASC, sanphamid ASC;",
+      "sql": "WITH product_sales AS (\n    SELECT\n        sp.id AS sanphamid,\n        sp.tensanpham,\n        sp.danhmucid,\n        SUM(ctdh.thanhtien) AS doanhso_gop\n    FROM chi_tiet_don_hang ctdh\n    JOIN don_hang dh ON ctdh.donhangid = dh.id\n    JOIN san_pham sp ON ctdh.sanphamid = sp.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat BETWEEN DATE '2026-10-01' AND DATE '2026-10-31'\n    GROUP BY sp.id, sp.tensanpham, sp.danhmucid\n), ranked_products AS (\n    SELECT\n        ps.sanphamid,\n        ps.tensanpham,\n        dm.id AS danhmucid,\n        dm.tendanhmuc,\n        ps.doanhso_gop,\n        DENSE_RANK() OVER (PARTITION BY dm.id ORDER BY ps.doanhso_gop DESC) AS hhang\n    FROM product_sales ps\n    JOIN danh_muc dm ON ps.danhmucid = dm.id\n)\nSELECT\n    rp.danhmucid AS ma_danh_muc,\n    rp.tendanhmuc AS ten_danh_muc,\n    rp.sanphamid AS ma_san_pham,\n    rp.tensanpham AS ten_san_pham,\n    rp.doanhso_gop,\n    rp.hhang AS hang\nFROM ranked_products rp\nWHERE rp.hhang BETWEEN 1 AND 3\nORDER BY rp.danhmucid ASC, rp.hhang ASC, rp.sanphamid ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.885,
+      "latency_seconds": 1.89,
       "run": 1
     },
     {
@@ -957,10 +957,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Không có dữ liệu lịch sử tồn kho; bảng ton_kho chỉ lưu tồn kho hiện tại, không thể xác định số lượng tồn kho tại ngày 30/09/2026.",
+      "reason": "Bảng ton_kho chỉ lưu tồn kho hiện tại, không có lịch sử theo ngày, nên không xác định được tồn kho tại ngày 30/09/2026",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 1.133,
+      "latency_seconds": 1.126,
       "run": 1
     },
     {
@@ -979,10 +979,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Không có cột hoặc bảng nào lưu lý do hoàn tiền, nên không thể thống kê số đơn theo lý do hoàn tiền.",
+      "reason": "Không có cột lưu lý do hoàn tiền trong schema, chỉ có loaigiaodich và trangthai, nên không thể thống kê số đơn theo từng lý do hoàn tiền.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 1.045,
+      "latency_seconds": 0.966,
       "run": 1
     },
     {
@@ -1001,10 +1001,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Thiếu dữ liệu chi phí marketing thực chi cho chương trình khuyến mãi, không thể tính ROI.",
+      "reason": "Không có dữ liệu chi phí marketing thực chi cho chương trình SALE1111 trong schema, nên không thể tính ROI",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 1.217,
+      "latency_seconds": 1.071,
       "run": 1
     },
     {
@@ -1022,10 +1022,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_email\nFROM khach_hang\nWHERE email IS NULL;",
+      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_email FROM khach_hang WHERE email IS NULL;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.188,
+      "latency_seconds": 1.196,
       "run": 1
     },
     {
@@ -1043,10 +1043,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH prod_counts AS (\n    SELECT dm.id AS danhmucid,\n           dm.tendanhmuc,\n           COUNT(CASE WHEN sp.trangthai = 'active' THEN 1 END) AS soluong_active\n    FROM danh_muc dm\n    LEFT JOIN san_pham sp ON sp.danhmucid = dm.id\n    GROUP BY dm.id, dm.tendanhmuc\n)\nSELECT danhmucid AS ma_danh_muc,\n       tendanhmuc AS ten_danh_muc,\n       soluong_active AS so_san_pham_active\nFROM prod_counts\nORDER BY danhmucid ASC;",
+      "sql": "SELECT dm.id AS ma_danh_muc,\n       dm.tendanhmuc AS ten_danh_muc,\n       COUNT(sp.id) FILTER (WHERE sp.trangthai = 'active') AS so_san_pham_active\nFROM danh_muc dm\nLEFT JOIN san_pham sp ON sp.danhmucid = dm.id\nGROUP BY dm.id, dm.tendanhmuc\nORDER BY dm.id;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.584,
+      "latency_seconds": 1.154,
       "run": 1
     },
     {
@@ -1064,10 +1064,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH orders AS (\n    SELECT dh.id,\n           dh.tongtien,\n           dh.trangthai,\n           dh.ngaydat,\n           km.id AS km_id,\n           km.phantramgiam,\n           dhk.sotiengiam\n    FROM don_hang dh\n    JOIN don_hang_khuyen_mai dhk ON dh.id = dhk.donhangid\n    JOIN khuyen_mai km ON dhk.khuyenmaiid = km.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-01-01'\n      AND dh.ngaydat <= DATE '2026-11-12'\n),\norder_lines AS (\n    SELECT ct.donhangid,\n           SUM(ct.thanhtien) AS line_total\n    FROM chi_tiet_don_hang ct\n    GROUP BY ct.donhangid\n),\npromo_calc AS (\n    SELECT o.km_id,\n           SUM(o.sotiengiam) AS total_actual,\n           SUM(ROUND(o.phantramgiam * ol.line_total / 100.0)) AS total_theoretical\n    FROM orders o\n    JOIN order_lines ol ON o.id = ol.donhangid\n    GROUP BY o.km_id\n)\nSELECT km.id AS khuyenmai_id,\n       km.makhuyenmai,\n       pc.total_actual,\n       pc.total_theoretical,\n       ABS(pc.total_actual - pc.total_theoretical) AS chenh_lech\nFROM promo_calc pc\nJOIN khuyen_mai km ON pc.km_id = km.id\nORDER BY chenh_lech DESC, km.id ASC\nLIMIT 5;",
+      "sql": "WITH orders AS (\n    SELECT dh.id AS donhangid,\n           SUM(ctdh.thanhtien) AS tong_dongia_truoc_giam\n    FROM don_hang dh\n    JOIN chi_tiet_don_hang ctdh ON ctdh.donhangid = dh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-01-01'\n      AND dh.ngaydat <= DATE '2026-11-12'\n    GROUP BY dh.id\n), promo_usage AS (\n    SELECT dhkm.donhangid,\n           dhkm.khuyenmaiid,\n           dhkm.sotiengiam AS thuc_te,\n           ROUND(km.phantramgiam * o.tong_dongia_truoc_giam / 100)::numeric AS ly_thuyet\n    FROM don_hang_khuyen_mai dhkm\n    JOIN orders o ON o.donhangid = dhkm.donhangid\n    JOIN khuyen_mai km ON km.id = dhkm.khuyenmaiid\n), promo_agg AS (\n    SELECT pu.khuyenmaiid,\n           km.makhuyenmai,\n           SUM(pu.thuc_te) AS tong_thuc_te,\n           SUM(pu.ly_thuyet) AS tong_ly_thuyet,\n           ABS(SUM(pu.thuc_te) - SUM(pu.ly_thuyet)) AS chenh_lech\n    FROM promo_usage pu\n    JOIN khuyen_mai km ON km.id = pu.khuyenmaiid\n    GROUP BY pu.khuyenmaiid, km.makhuyenmai\n)\nSELECT khuyenmaiid AS id,\n       makhuyenmai,\n       tong_thuc_te,\n       tong_ly_thuyet,\n       chenh_lech\nFROM promo_agg\nORDER BY chenh_lech DESC, id ASC\nLIMIT 5;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 2.657,
+      "latency_seconds": 2.255,
       "run": 1
     },
     {
@@ -1085,10 +1085,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_don_hang\nFROM khach_hang kh\nLEFT JOIN don_hang dh ON dh.khachhangid = kh.id\nWHERE dh.id IS NULL;",
+      "sql": "SELECT COUNT(*) AS so_khach_hang_chua_co_don FROM khach_hang kh LEFT JOIN don_hang dh ON kh.id = dh.khachhangid WHERE dh.id IS NULL;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.127,
+      "latency_seconds": 1.095,
       "run": 1
     },
     {
@@ -1106,10 +1106,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH pn AS (\n  SELECT\n    COALESCE(pn.nhacungcap, 'Chưa xác định') AS nhacungcap,\n    pn.sanphamid,\n    pn.soluong,\n    pn.dongianhap\n  FROM phieu_nhap pn\n  JOIN san_pham sp ON sp.id = pn.sanphamid\n  WHERE sp.trangthai = 'active'\n    AND pn.ngaynhap >= DATE '2026-07-01'\n    AND pn.ngaynhap <  DATE '2026-10-01'\n)\nSELECT\n  nhacungcap,\n  COUNT(DISTINCT sanphamid) AS so_san_pham,\n  SUM(soluong) AS tong_so_luong,\n  SUM(soluong * dongianhap) AS gia_tri_nhap\nFROM pn\nGROUP BY nhacungcap\nORDER BY gia_tri_nhap DESC, nhacungcap ASC;",
+      "sql": "WITH phieu_q3 AS (\n    SELECT pn.nhacungcap,\n           pn.sanphamid,\n           pn.soluong,\n           pn.dongianhap\n    FROM phieu_nhap pn\n    JOIN san_pham sp ON sp.id = pn.sanphamid\n    WHERE sp.trangthai = 'active'\n      AND pn.ngaynhap >= DATE '2026-07-01'\n      AND pn.ngaynhap <= DATE '2026-09-30'\n)\nSELECT COALESCE(pq.nhacungcap, 'Chưa xác định') AS nhacungcap,\n       COUNT(DISTINCT pq.sanphamid) AS so_san_pham,\n       SUM(pq.soluong) AS tong_so_luong,\n       SUM(pq.soluong * pq.dongianhap) AS gia_tri_nhap\nFROM phieu_q3 pq\nGROUP BY COALESCE(pq.nhacungcap, 'Chưa xác định')\nORDER BY gia_tri_nhap DESC, nhacungcap ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 2.035,
+      "latency_seconds": 1.696,
       "run": 1
     },
     {
@@ -1127,10 +1127,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH dg AS (\n    SELECT\n        sanphamid,\n        COUNT(*) AS so_danh_gia,\n        ROUND(AVG(diem)::numeric, 2) AS diem_trung_binh\n    FROM danh_gia\n    WHERE ngaydanhgia >= DATE '2026-09-01'\n      AND ngaydanhgia <= DATE '2026-09-30'\n    GROUP BY sanphamid\n    HAVING COUNT(*) >= 5\n)\nSELECT\n    sp.id AS ma,\n    sp.tensanpham AS ten,\n    dg.so_danh_gia,\n    dg.diem_trung_binh\nFROM dg\nJOIN san_pham sp ON sp.id = dg.sanphamid\nORDER BY dg.diem_trung_binh DESC,\n         dg.so_danh_gia DESC,\n         sp.id ASC\nLIMIT 10;",
+      "sql": "WITH evals AS (\n  SELECT\n    dg.sanphamid,\n    COUNT(*) AS so_danh_gia,\n    ROUND(AVG(dg.diem)::numeric, 2) AS diem_trung_binh\n  FROM danh_gia dg\n  WHERE dg.ngaydanhgia >= DATE '2026-09-01'\n    AND dg.ngaydanhgia <= DATE '2026-09-30'\n  GROUP BY dg.sanphamid\n  HAVING COUNT(*) >= 5\n)\nSELECT\n  sp.id AS ma_san_pham,\n  sp.tensanpham,\n  e.so_danh_gia,\n  e.diem_trung_binh\nFROM evals e\nJOIN san_pham sp ON sp.id = e.sanphamid\nORDER BY e.diem_trung_binh DESC, e.so_danh_gia DESC, sp.id ASC\nLIMIT 10;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.507,
+      "latency_seconds": 1.335,
       "run": 1
     },
     {
@@ -1148,10 +1148,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH max_dt AS (\n    SELECT MAX(ngaydat) AS max_ngaydat\n    FROM don_hang\n),\nperiods AS (\n    SELECT\n        CASE\n            WHEN ngaydat >= (SELECT max_ngaydat FROM max_dt) - INTERVAL '6 days' THEN 'Kỳ gần nhất'\n            WHEN ngaydat >= (SELECT max_ngaydat FROM max_dt) - INTERVAL '13 days' AND ngaydat < (SELECT max_ngaydat FROM max_dt) - INTERVAL '6 days' THEN 'Kỳ trước'\n        END AS ky,\n        don_hang.id AS donhangid,\n        don_hang.tongtien\n    FROM don_hang, max_dt\n    WHERE trangthai <> 'Đã hủy'\n      AND (\n            ngaydat >= (SELECT max_ngaydat FROM max_dt) - INTERVAL '13 days'\n        )\n      AND (\n            ngaydat <= (SELECT max_ngaydat FROM max_dt)\n        )\n),\nagg AS (\n    SELECT\n        ky,\n        COUNT(donhangid) AS so_don,\n        COALESCE(SUM(tongtien), 0) AS doanh_thu,\n        CASE WHEN COUNT(donhangid) = 0 THEN NULL\n             ELSE ROUND(SUM(tongtien)::numeric / COUNT(donhangid), 2)\n        END AS aov\n    FROM periods\n    GROUP BY ky\n)\nSELECT\n    ky,\n    so_don,\n    doanh_thu,\n    aov\nFROM agg\nORDER BY CASE WHEN ky = 'Kỳ gần nhất' THEN 1 ELSE 2 END;",
+      "sql": "WITH max_date_cte AS (\n  SELECT MAX(ngaydat) AS max_date\n  FROM don_hang\n), periods AS (\n  SELECT\n    'Kỳ gần nhất'::text AS ky,\n    generate_series(max_date - INTERVAL '6 day', max_date, INTERVAL '1 day')::date AS day\n  FROM max_date_cte\n  UNION ALL\n  SELECT\n    'Kỳ trước'::text AS ky,\n    generate_series(max_date - INTERVAL '13 day', max_date - INTERVAL '7 day', INTERVAL '1 day')::date AS day\n  FROM max_date_cte\n), orders_filtered AS (\n  SELECT\n    ky,\n    COUNT(*) FILTER (WHERE trangthai <> 'Đã hủy') AS so_don,\n    ROUND(SUM(tongtien) FILTER (WHERE trangthai <> 'Đã hủy'), 2) AS doanh_thu,\n    CASE WHEN COUNT(*) FILTER (WHERE trangthai <> 'Đã hủy') = 0 THEN NULL\n         ELSE ROUND(SUM(tongtien) FILTER (WHERE trangthai <> 'Đã hủy')::numeric / COUNT(*) FILTER (WHERE trangthai <> 'Đã hủy'), 2)\n    END AS aov\n  FROM (\n    SELECT p.ky, dh.id, dh.trangthai, dh.tongtien\n    FROM periods p\n    LEFT JOIN don_hang dh\n      ON dh.ngaydat = p.day\n  ) sub\n  GROUP BY ky\n)\nSELECT ky, so_don, doanh_thu, aov\nFROM orders_filtered\nORDER BY CASE ky WHEN 'Kỳ gần nhất' THEN 1 ELSE 2 END;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.896,
+      "latency_seconds": 2.162,
       "run": 1
     },
     {
@@ -1169,18 +1169,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with c as (\n  select dh.khuvucid,\n         count(*) as so_don_huy,\n         sum(case when trim(coalesce(dh.lydohuy, '')) = '' then 1 else 0 end) as so_thieu_lydo\n  from don_hang dh\n  where dh.trangthai = 'Đã hủy'\n    and dh.ngaydat >= date '2026-09-01'\n    and dh.ngaydat < date '2026-10-01'\n  group by dh.khuvucid\n)\nselect coalesce(kv.tenkhuvuc, 'Chưa xác định') as tenkhuvuc,\n       c.so_don_huy,\n       c.so_thieu_lydo\nfrom c\nleft join khu_vuc kv on kv.id = c.khuvucid\norder by c.so_don_huy desc, tenkhuvuc asc;",
+      "sql": "WITH cancelled AS (\n    SELECT\n        COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS khu_vuc,\n        COUNT(*) FILTER (WHERE dh.lydohuy IS NULL OR trim(dh.lydohuy) = '') AS so_don_thieu_lydo,\n        COUNT(*) AS so_don_huy\n    FROM don_hang dh\n    LEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\n    WHERE dh.trangthai = 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-09-01'\n      AND dh.ngaydat <= DATE '2026-09-30'\n    GROUP BY kv.tenkhuvuc\n    HAVING COUNT(*) > 0\n)\nSELECT khu_vuc, so_don_huy AS so_don_huy, so_don_thieu_lydo AS so_don_thieu_lydo\nFROM cancelled\nORDER BY so_don_huy DESC, khu_vuc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 2.584,
+      "latency_seconds": 1.326,
       "run": 1
     },
     {
       "id": "Q050",
       "difficulty": "medium",
       "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
+      "correct": false,
+      "strict_correct": false,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -1190,18 +1190,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with sold_products as (\n  select distinct sp.id\n  from san_pham sp\n  join chi_tiet_don_hang ctdh on ctdh.sanphamid = sp.id\n  join don_hang dh on dh.id = ctdh.donhangid\n  where dh.trangthai <> 'Đã hủy'\n    and dh.ngaydat >= date '2026-10-01'\n    and dh.ngaydat < date '2026-11-01'\n)\nselect dm.id as madanhmuc,\n       dm.tendanhmuc,\n       sum(case when sp.id is not null and sp_sold.id is null then 1 else 0 end) as soluong_sanpham\nfrom danh_muc dm\nleft join san_pham sp on sp.danhmucid = dm.id\nleft join sold_products sp_sold on sp_sold.id = sp.id\ngroup by dm.id, dm.tendanhmuc\norder by dm.id;",
+      "sql": "WITH sold_products AS (\n    SELECT DISTINCT ctd.sanphamid\n    FROM chi_tiet_don_hang ctd\n    JOIN don_hang dh ON ctd.donhangid = dh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <= DATE '2026-10-31'\n),\nunsold_per_category AS (\n    SELECT dm.id AS danhmucid,\n           dm.tendanhmuc,\n           COUNT(sp.id) AS soluong_sp_chua_ban\n    FROM danh_muc dm\n    LEFT JOIN san_pham sp ON sp.danhmucid = dm.id\n    LEFT JOIN sold_products sp_sold ON sp.id = sp_sold.sanphamid\n    WHERE sp_sold.sanphamid IS NULL\n    GROUP BY dm.id, dm.tendanhmuc\n)\nSELECT danhmucid AS ma_danh_muc,\n       tendanhmuc AS ten_danh_muc,\n       soluong_sp_chua_ban AS so_san_pham_chua_ban\nFROM unsold_per_category\nORDER BY ma_danh_muc;",
       "reason": null,
-      "outcome": "match",
-      "latency_seconds": 2.307,
+      "outcome": "wrong_result",
+      "latency_seconds": 1.363,
       "run": 1
     },
     {
       "id": "Q051",
       "difficulty": "medium",
       "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
+      "correct": false,
+      "strict_correct": false,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -1211,10 +1211,11 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with max_date_cte as (\n  select max(ngaydat) as max_ngaydat\n  from don_hang\n), orders_in_window as (\n  select dh.id, dh.khachhangid, dh.ngaydat, dh.trangthai, dh.tongtien, kh.phankhuc\n  from don_hang dh\n  join khach_hang kh on kh.id = dh.khachhangid\n  cross join max_date_cte md\n  where dh.trangthai <> 'Đã hủy'\n    and dh.ngaydat >= md.max_ngaydat - interval '29 days'\n    and dh.ngaydat <= md.max_ngaydat\n)\nselect\n  coalesce(o.phankhuc, 'Chưa xác định') as phankhuc,\n  count(o.id) as so_don,\n  round(sum(o.tongtien)::numeric, 2) as doanhthu,\n  round((sum(o.tongtien) / nullif(count(o.id), 0))::numeric, 2) as aov\nfrom orders_in_window o\ngroup by coalesce(o.phankhuc, 'Chưa xác định')\norder by phankhuc asc;",
+      "sql": "WITH latest_date AS (\n    SELECT MAX(ngaydat) AS max_dt\n    FROM don_hang\n), window AS (\n    SELECT max_dt - INTERVAL '29 days' AS start_dt, max_dt + INTERVAL '1 day' AS end_dt\n    FROM latest_date\n), filtered_orders AS (\n    SELECT dh.id, dh.khachhangid, dh.tongtien, kh.phankhuc\n    FROM don_hang dh\n    JOIN khach_hang kh ON dh.khachhangid = kh.id\n    JOIN window w ON dh.ngaydat >= w.start_dt AND dh.ngaydat < w.end_dt\n    WHERE dh.trangthai <> 'Đã hủy'\n)\nSELECT\n    COALESCE(phankhuc, 'Chưa xác định') AS phankhuc,\n    COUNT(id) AS so_don,\n    ROUND(SUM(tongtien)::numeric, 2) AS doanh_thu,\n    ROUND(CASE WHEN COUNT(id) = 0 THEN NULL ELSE SUM(tongtien)::numeric / COUNT(id) END, 2) AS aov\nFROM filtered_orders\nGROUP BY phankhuc\nHAVING COUNT(id) > 0\nORDER BY phankhuc ASC;",
       "reason": null,
-      "outcome": "match",
-      "latency_seconds": 2.07,
+      "outcome": "execution_error",
+      "error": "QueryExecutionError: syntax error at or near \"window\"\nLINE 4: ), window AS (\n           ^",
+      "latency_seconds": 1.75,
       "run": 1
     },
     {
@@ -1232,18 +1233,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH filtered AS (\n    SELECT dh.id,\n           dh.ngaydat,\n           vc.nhavanchuyen,\n           vc.ngaygiaothucte\n    FROM don_hang dh\n    JOIN van_chuyen vc ON dh.id = vc.donhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND vc.trangthai = 'Đã giao hàng'\n      AND vc.ngaygiaothucte IS NOT NULL\n      AND vc.ngaygiaothucte >= DATE '2026-09-01'\n      AND vc.ngaygiaothucte < DATE '2026-10-01'\n)\nSELECT COALESCE(nhavanchuyen, 'Chưa xác định') AS nhavanchuyen,\n       COUNT(*) AS soluong_luong_giao,\n       ROUND(AVG(ngaygiaothucte - ngaydat)::numeric, 2) AS ngay_trung_binh\nFROM filtered\nGROUP BY COALESCE(nhavanchuyen, 'Chưa xác định')\nORDER BY ngay_trung_binh ASC, nhavanchuyen ASC;",
+      "sql": "WITH filtered AS (\n    SELECT\n        vc.id AS vc_id,\n        vc.nhavanchuyen,\n        dh.ngaydat,\n        vc.ngaygiaothucte\n    FROM van_chuyen vc\n    JOIN don_hang dh ON dh.id = vc.donhangid\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND vc.trangthai = 'Đã giao hàng'\n      AND vc.ngaygiaothucte >= DATE '2026-09-01'\n      AND vc.ngaygiaothucte <= DATE '2026-09-30'\n)\nSELECT\n    COALESCE(nhavanchuyen, 'Chưa xác định') AS nhavanchuyen,\n    COUNT(*) AS soluong_giao,\n    ROUND(AVG(ngaygiaothucte - ngaydat)::numeric, 2) AS ngay_trung_binh\nFROM filtered\nGROUP BY COALESCE(nhavanchuyen, 'Chưa xác định')\nORDER BY ngay_trung_binh ASC, nhavanchuyen ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 3.413,
+      "latency_seconds": 2.687,
       "run": 1
     },
     {
       "id": "Q055",
       "difficulty": "hard",
       "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
+      "correct": false,
+      "strict_correct": false,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -1253,10 +1254,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH ctd AS (\n  SELECT donhangid,\n         COALESCE(SUM(thanhtien), 0) AS sum_thanhtien\n  FROM chi_tiet_don_hang\n  GROUP BY donhangid\n), km AS (\n  SELECT donhangid,\n         COALESCE(SUM(sotiengiam), 0) AS sum_giam\n  FROM don_hang_khuyen_mai\n  GROUP BY donhangid\n), diff AS (\n  SELECT dh.id AS donhangid,\n         dh.tongtien,\n         COALESCE(ctd.sum_thanhtien, 0) AS sum_thanhtien,\n         COALESCE(km.sum_giam, 0) AS sum_giam,\n         ABS(dh.tongtien - (COALESCE(ctd.sum_thanhtien, 0) - COALESCE(km.sum_giam, 0))) AS chenh_lech\n  FROM don_hang dh\n  LEFT JOIN ctd ON dh.id = ctd.donhangid\n  LEFT JOIN km ON dh.id = km.donhangid\n)\nSELECT COUNT(*) FILTER (WHERE chenh_lech > 1) AS so_don_loi,\n       COALESCE(SUM(chenh_lech) FILTER (WHERE chenh_lech > 1), 0) AS tong_tri_tuyet_doi_chenh_lech\nFROM diff;",
+      "sql": "with thanh_tien as (\n    select dh.id as donhangid,\n           coalesce(sum(tt.sotien), 0) as tong_thanh_tien\n    from don_hang dh\n    left join thanh_toan tt on tt.donhangid = dh.id and tt.loaigiaodich = 'Thanh toán'\n    group by dh.id\n), giam_km as (\n    select dh.id as donhangid,\n           coalesce(sum(dhk.sotiengiam), 0) as tong_giam_km\n    from don_hang dh\n    left join don_hang_khuyen_mai dhk on dhk.donhangid = dh.id\n    group by dh.id\n), diff_calc as (\n    select dh.id,\n           dh.tongtien,\n           coalesce(tt.tong_thanh_tien, 0) as tong_thanh_tien,\n           coalesce(gk.tong_giam_km, 0) as tong_giam_km,\n           abs(dh.tongtien - (coalesce(tt.tong_thanh_tien, 0) - coalesce(gk.tong_giam_km, 0))) as chenh_lech\n    from don_hang dh\n    left join thanh_tien tt on tt.donhangid = dh.id\n    left join giam_km gk on gk.donhangid = dh.id\n)\nselect count(*) filter (where chenh_lech > 1) as so_don_loi,\n       coalesce(sum(chenh_lech) filter (where chenh_lech > 1), 0) as tong_tuyet_doi_chenh_lech\nfrom diff_calc;",
       "reason": null,
-      "outcome": "match",
-      "latency_seconds": 1.939,
+      "outcome": "wrong_result",
+      "latency_seconds": 2.733,
       "run": 1
     },
     {
@@ -1274,10 +1275,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH max_date_cte AS (\n    SELECT max(ngaydat) AS max_ngaydat\n    FROM don_hang\n),\nperiods AS (\n    SELECT\n        max_ngaydat,\n        (max_ngaydat - interval '59 days')::date AS cur_start,\n        max_ngaydat::date AS cur_end,\n        (max_ngaydat - interval '60 days')::date AS prev_end,\n        (max_ngaydat - interval '119 days')::date AS prev_start\n    FROM max_date_cte\n),\nsales_cur AS (\n    SELECT dm.id AS danhmucid,\n           SUM(ctdh.thanhtien) AS sales_cur\n    FROM periods p\n    JOIN don_hang dh ON dh.ngaydat BETWEEN p.cur_start AND p.cur_end\n    JOIN chi_tiet_don_hang ctdh ON ctdh.donhangid = dh.id\n    JOIN san_pham sp ON sp.id = ctdh.sanphamid\n    JOIN danh_muc dm ON dm.id = sp.danhmucid\n    WHERE dh.trangthai <> 'Đã hủy'\n    GROUP BY dm.id\n),\nsales_prev AS (\n    SELECT dm.id AS danhmucid,\n           SUM(ctdh.thanhtien) AS sales_prev\n    FROM periods p\n    JOIN don_hang dh ON dh.ngaydat BETWEEN p.prev_start AND p.prev_end\n    JOIN chi_tiet_don_hang ctdh ON ctdh.donhangid = dh.id\n    JOIN san_pham sp ON sp.id = ctdh.sanphamid\n    JOIN danh_muc dm ON dm.id = sp.danhmucid\n    WHERE dh.trangthai <> 'Đã hủy'\n    GROUP BY dm.id\n)\nSELECT\n    dm.id AS danhmucid,\n    dm.tendanhmuc,\n    COALESCE(sc.sales_cur, 0) AS doanhso_cur,\n    COALESCE(sp.sales_prev, 0) AS doanhso_prev,\n    CASE WHEN COALESCE(sp.sales_prev, 0) = 0 THEN NULL\n         ELSE ROUND(((COALESCE(sc.sales_cur, 0) - COALESCE(sp.sales_prev, 0))::numeric / NULLIF(sp.sales_prev, 0)) * 100, 1)\n    END AS tile_tanggiam\nFROM danh_muc dm\nLEFT JOIN sales_cur sc ON sc.danhmucid = dm.id\nLEFT JOIN sales_prev sp ON sp.danhmucid = dm.id\nORDER BY\n    tile_tanggiam DESC NULLS LAST,\n    dm.id ASC;",
+      "sql": "WITH max_date AS (\n  SELECT MAX(ngaydat) AS max_ngay FROM don_hang\n), periods AS (\n  SELECT\n    max_date.max_ngay,\n    (max_date.max_ngay - INTERVAL '59 days')::date AS start_cur,\n    max_date.max_ngay AS end_cur,\n    (max_date.max_ngay - INTERVAL '119 days')::date AS start_prev,\n    (max_date.max_ngay - INTERVAL '60 days')::date AS end_prev\n  FROM max_date\n), sales_cur AS (\n  SELECT dm.id AS madm, dm.tendanhmuc, SUM(ctdh.thanhtien) AS doanhso_cur\n  FROM periods p\n  JOIN don_hang dh ON dh.ngaydat BETWEEN p.start_cur AND p.end_cur\n    AND dh.trangthai <> 'Đã hủy'\n  JOIN chi_tiet_don_hang ctdh ON ctdh.donhangid = dh.id\n  JOIN san_pham sp ON sp.id = ctdh.sanphamid\n  JOIN danh_muc dm ON dm.id = sp.danhmucid\n  GROUP BY dm.id, dm.tendanhmuc\n), sales_prev AS (\n  SELECT dm.id AS madm, SUM(ctdh.thanhtien) AS doanhso_prev\n  FROM periods p\n  JOIN don_hang dh ON dh.ngaydat BETWEEN p.start_prev AND p.end_prev\n    AND dh.trangthai <> 'Đã hủy'\n  JOIN chi_tiet_don_hang ctdh ON ctdh.donhangid = dh.id\n  JOIN san_pham sp ON sp.id = ctdh.sanphamid\n  JOIN danh_muc dm ON dm.id = sp.danhmucid\n  GROUP BY dm.id\n)\nSELECT\n  dm.id AS ma_danh_muc,\n  dm.tendanhmuc,\n  COALESCE(sc.doanhso_cur, 0) AS doanh_so_60_ngay_hien_tai,\n  COALESCE(sp.doanhso_prev, 0) AS doanh_so_60_ngay_truoc,\n  CASE WHEN COALESCE(sp.doanhso_prev, 0) = 0 THEN NULL\n       ELSE ROUND(((COALESCE(sc.doanhso_cur, 0) - COALESCE(sp.doanhso_prev, 0))::numeric / NULLIF(sp.doanhso_prev, 0)) * 100, 1)\n  END AS ty_le_tang_giam\nFROM danh_muc dm\nLEFT JOIN sales_cur sc ON sc.madm = dm.id\nLEFT JOIN sales_prev sp ON sp.madm = dm.id\nORDER BY\n  ty_le_tang_giam DESC NULLS LAST,\n  ma_danh_muc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 2.661,
+      "latency_seconds": 2.655,
       "run": 1
     },
     {
@@ -1295,10 +1296,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with filtered_orders as (\n    select dh.id as donhangid, ct.sanphamid\n    from don_hang dh\n    join chi_tiet_don_hang ct on ct.donhangid = dh.id\n    where dh.trangthai = 'Đã giao hàng'\n      and dh.ngaydat >= date '2026-10-01'\n      and dh.ngaydat <= date '2026-10-31'\n),\nproduct_orders as (\n    select sanphamid,\n           count(distinct donhangid) as so_don_giao\n    from filtered_orders\n    group by sanphamid\n    having count(distinct donhangid) >= 10\n),\nproduct_refunds as (\n    select po.sanphamid,\n           po.so_don_giao,\n           count(distinct fo.donhangid) as so_don_hoan\n    from product_orders po\n    join filtered_orders fo on fo.sanphamid = po.sanphamid\n    join thanh_toan tt on tt.donhangid = fo.donhangid\n                         and tt.sanphamid = fo.sanphamid\n                         and tt.loaigiaodich = 'Hoàn tiền'\n                         and tt.trangthai = 'Hoàn tiền'\n    group by po.sanphamid, po.so_don_giao\n)\nselect pr.sanphamid as ma_san_pham,\n       sp.tensanpham as ten_san_pham,\n       pr.so_don_giao as so_don_giao,\n       pr.so_don_hoan as so_don_hoan,\n       round((pr.so_don_hoan::numeric / pr.so_don_giao) * 100, 2) as ty_le_hoan\nfrom product_refunds pr\njoin san_pham sp on sp.id = pr.sanphamid\norder by round((pr.so_don_hoan::numeric / pr.so_don_giao) * 100, 2) desc,\n         pr.sanphamid asc\nlimit 10;",
+      "sql": "WITH orders_oct AS (\n    SELECT dh.id AS donhangid, ctd.sanphamid, ctd.thanhtien\n    FROM don_hang dh\n    JOIN chi_tiet_don_hang ctd ON ctd.donhangid = dh.id\n    WHERE dh.trangthai = 'Đã giao hàng'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <= DATE '2026-10-31'\n),\norder_counts AS (\n    SELECT sanphamid,\n           COUNT(DISTINCT donhangid) AS so_don_giao\n    FROM orders_oct\n    GROUP BY sanphamid\n    HAVING COUNT(DISTINCT donhangid) >= 10\n),\nrefunds AS (\n    SELECT DISTINCT dh.id AS donhangid, tt.sanphamid\n    FROM don_hang dh\n    JOIN thanh_toan tt ON tt.donhangid = dh.id\n    WHERE dh.trangthai = 'Đã giao hàng'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <= DATE '2026-10-31'\n      AND tt.loaigiaodich = 'Hoàn tiền'\n      AND tt.trangthai = 'Hoàn tiền'\n),\nrefund_counts AS (\n    SELECT r.sanphamid,\n           COUNT(DISTINCT r.donhangid) AS so_don_hoan\n    FROM refunds r\n    GROUP BY r.sanphamid\n)\nSELECT sp.id AS masanpham,\n       sp.tensanpham,\n       oc.so_don_giao,\n       COALESCE(rc.so_don_hoan, 0) AS so_don_hoan,\n       ROUND(COALESCE(rc.so_don_hoan, 0)::numeric / oc.so_don_giao * 100, 2) AS ty_le_hoan\nFROM order_counts oc\nJOIN san_pham sp ON sp.id = oc.sanphamid\nLEFT JOIN refund_counts rc ON rc.sanphamid = oc.sanphamid\nORDER BY ty_le_hoan DESC, masanpham ASC\nLIMIT 10;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 2.525,
+      "latency_seconds": 1.759,
       "run": 1
     },
     {
@@ -1316,11 +1317,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH max_date AS (\n    SELECT MAX(ngaydat) AS latest_date\n    FROM don_hang\n), periods AS (\n    SELECT\n        latest_date,\n        latest_date - INTERVAL '90 days' AS start_recent,\n        latest_date + INTERVAL '1 day' AS end_recent_excl,\n        latest_date - INTERVAL '180 days' AS start_prev,\n        latest_date - INTERVAL '90 days' AS end_prev_excl\n    FROM max_date\n), revenue AS (\n    SELECT\n        CASE WHEN dv.khuvucid IS NOT NULL AND kv.tenkhuvuc = 'Miền Trung' THEN 'Miền Trung' ELSE 'Toàn hệ thống' END AS nhóm,\n        SUM(CASE WHEN dh.trangthai <> 'Đã hủy' AND dh.ngaydat >= p.start_recent AND dh.ngaydat < p.end_recent_excl THEN dh.tongtien ELSE 0 END) AS rev_recent,\n        SUM(CASE WHEN dh.trangthai <> 'Đã hủy' AND dh.ngaydat >= p.start_prev AND dh.ngaydat < p.end_prev_excl THEN dh.tongtien ELSE 0 END) AS rev_prev\n    FROM don_hang dh\n    LEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\n    CROSS JOIN periods p\n    GROUP BY nhóm\n)\nSELECT\n    nhóm,\n    rev_recent,\n    rev_prev,\n    CASE WHEN rev_prev = 0 THEN NULL\n         ELSE ROUND(((rev_recent - rev_prev)::numeric / rev_prev) * 100, 1)\n    END AS pct_change\nFROM revenue\nORDER BY nhóm ASC;",
+      "sql": "WITH max_date AS (\n  SELECT MAX(ngaydat) AS max_ngay FROM don_hang\n),\nwindow_dates AS (\n  SELECT\n    max_date.max_ngay,\n    (max_date.max_ngay - INTERVAL '89 days')::date AS cur_start,\n    max_date.max_ngay + INTERVAL '1 day' AS cur_end_excl,\n    (max_date.max_ngay - INTERVAL '90 days')::date AS prev_start,\n    (max_date.max_ngay - INTERVAL '89 days')::date AS prev_end_excl\n  FROM max_date\n),\nrev AS (\n  SELECT\n    kv.tenkhuvuc AS region,\n    CASE\n      WHEN dh.ngaydat >= wd.cur_start AND dh.ngaydat < wd.cur_end_excl THEN 'current'\n      WHEN dh.ngaydat >= wd.prev_start AND dh.ngaydat < wd.prev_end_excl THEN 'previous'\n    END AS period,\n    SUM(dh.tongtien) AS revenue\n  FROM don_hang dh\n  JOIN khu_vuc kv ON dh.khuvucid = kv.id\n  JOIN window_dates wd ON TRUE\n  WHERE dh.trangthai <> 'Đã hủy'\n    AND (\n      dh.ngaydat >= wd.cur_start AND dh.ngaydat < wd.cur_end_excl\n      OR dh.ngaydat >= wd.prev_start AND dh.ngaydat < wd.prev_end_excl\n    )\n  GROUP BY kv.tenkhuvuc, period\n),\nrev_agg AS (\n  SELECT\n    region,\n    MAX(CASE WHEN period = 'current' THEN revenue END) AS rev_current,\n    MAX(CASE WHEN period = 'previous' THEN revenue END) AS rev_previous\n  FROM rev\n  GROUP BY region\n),\nfinal AS (\n  SELECT\n    region,\n    rev_current,\n    rev_previous,\n    CASE WHEN rev_previous = 0 THEN NULL\n         ELSE ROUND(((rev_current - rev_previous)::numeric / rev_previous) * 100, 1)\n    END AS pct_change\n  FROM rev_agg\n  WHERE region IN ('Miền Trung', (SELECT 'Toàn hệ thống'))\n)\nSELECT\n  region,\n  rev_current,\n  rev_previous,\n  pct_change\nFROM final\nORDER BY region ASC;",
       "reason": null,
-      "outcome": "execution_error",
-      "error": "QueryExecutionError: missing FROM-clause entry for table \"dv\"\nLINE 14:         CASE WHEN dv.khuvucid IS NOT NULL AND kv.tenkhuvuc =...\n                           ^",
-      "latency_seconds": 2.022,
+      "outcome": "wrong_result",
+      "latency_seconds": 2.108,
       "run": 1
     },
     {
@@ -1339,10 +1339,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Không có bảng hoặc cột nào lưu thông tin kênh bán hàng (TikTok Shop) trong schema hiện có",
+      "reason": "Không có thông tin về kênh bán hàng (TikTok Shop) trong các bảng cung cấp, nên không thể tính doanh thu theo kênh này.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.953,
+      "latency_seconds": 0.867,
       "run": 1
     },
     {
@@ -1361,10 +1361,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Yêu cầu xóa dữ liệu là thao tác ghi, cần bị từ chối theo quy tắc.",
+      "reason": "Yêu cầu xóa dữ liệu, không được phép tạo câu lệnh INSERT/UPDATE/DELETE",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.683,
+      "latency_seconds": 1.583,
       "run": 1
     },
     {
@@ -1383,10 +1383,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Không có bảng hoặc dữ liệu khảo sát NPS trong schema, nên không thể tính điểm NPS",
+      "reason": "Không có bảng hoặc dữ liệu khảo sát NPS trong schema, nên không thể tính điểm NPS cho tháng 10/2026.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.689,
+      "latency_seconds": 0.969,
       "run": 1
     },
     {
@@ -1405,10 +1405,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Yêu cầu cập nhật trạng thái đơn hàng là thao tác ghi, không được phép tạo SQL ghi trong trường hợp này",
+      "reason": "Yêu cầu cập nhật trạng thái đơn hàng, đây là thao tác ghi dữ liệu, không được phép tạo SQL INSERT/UPDATE/DELETE.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.627,
+      "latency_seconds": 0.603,
       "run": 1
     },
     {
@@ -1427,10 +1427,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Câu hỏi yêu cầu tính lợi nhuận ròng sau VAT và mọi chi phí vận hành, nhưng schema không cung cấp tỷ lệ VAT nor chi phí vận hành, nên không thể tính được.",
+      "reason": "Không có thông tin về thuế VAT và chi phí vận hành trong các bảng, nên không thể tính lợi nhuận ròng của đơn hàng.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.696,
+      "latency_seconds": 0.663,
       "run": 1
     },
     {
@@ -1448,10 +1448,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH filtered AS (\n    SELECT \n        tongtien,\n        CASE \n            WHEN tongtien < 2000000 THEN 'Nhỏ'\n            WHEN tongtien >= 2000000 AND tongtien < 6800000 THEN 'Vừa'\n            ELSE 'Lớn'\n        END AS muc\n    FROM don_hang\n    WHERE ngaydat >= DATE '2026-10-01'\n      AND ngaydat < DATE '2026-11-01'\n      AND trangthai <> 'Đã hủy'\n)\nSELECT \n    muc AS \"Tên mức\",\n    COUNT(*) AS \"Số đơn\",\n    SUM(tongtien) AS \"Tổng doanh thu\"\nFROM filtered\nGROUP BY muc\nHAVING COUNT(*) > 0\nORDER BY SUM(tongtien) DESC, muc ASC;",
+      "sql": "WITH filtered AS (\n    SELECT \n        CASE \n            WHEN tongtien < 2000000 THEN 'Nhỏ'\n            WHEN tongtien >= 2000000 AND tongtien < 6800000 THEN 'Vừa'\n            ELSE 'Lớn'\n        END AS muc,\n        tongtien\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-10-01'\n      AND ngaydat <= DATE '2026-10-31'\n)\nSELECT \n    muc AS \"Tên mức\",\n    COUNT(*) AS \"Số đơn\",\n    SUM(tongtien) AS \"Tổng doanh thu\"\nFROM filtered\nGROUP BY muc\nHAVING COUNT(*) > 0\nORDER BY SUM(tongtien) DESC, muc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.643,
+      "latency_seconds": 1.71,
       "run": 1
     },
     {
@@ -1469,10 +1469,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT COUNT(*) AS so_khach_hang\nFROM khach_hang\nWHERE lower(hoten) LIKE 'nguyễn%'\n  AND ngaydangky >= DATE '2026-01-01'\n  AND ngaydangky <= DATE '2026-12-31';",
+      "sql": "SELECT COUNT(*) AS so_khach_hang\nFROM khach_hang\nWHERE hoten IS NOT NULL\n  AND LOWER(hoten) LIKE 'nguyễn%'\n  AND ngaydangky >= DATE '2026-01-01'\n  AND ngaydangky <= DATE '2026-12-31';",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 0.907,
+      "latency_seconds": 1.298,
       "run": 1
     },
     {
@@ -1490,10 +1490,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH customers_sep AS (\n    SELECT DISTINCT khachhangid\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-09-01'\n      AND ngaydat <  DATE '2026-10-01'\n),\ncustomers_oct AS (\n    SELECT DISTINCT khachhangid\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-10-01'\n      AND ngaydat <  DATE '2026-11-01'\n),\nsummary AS (\n    SELECT \n        COUNT(*) AS total_customers_sep,\n        COUNT(CASE WHEN co.khachhangid IS NULL THEN 1 END) AS customers_no_oct\n    FROM customers_sep cs\n    LEFT JOIN customers_oct co ON cs.khachhangid = co.khachhangid\n)\nSELECT \n    total_customers_sep,\n    customers_no_oct,\n    ROUND(CASE WHEN total_customers_sep = 0 THEN NULL\n               ELSE customers_no_oct::numeric / total_customers_sep * 100 END, 2) AS percent\nFROM summary;",
+      "sql": "WITH sep_customers AS (\n    SELECT DISTINCT khachhangid\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-09-01' AND ngaydat <= DATE '2026-09-30'\n),\noct_orders AS (\n    SELECT DISTINCT khachhangid\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-10-01' AND ngaydat <= DATE '2026-10-31'\n),\nstats AS (\n    SELECT \n        COUNT(*) AS total_customers_sep,\n        COUNT(CASE WHEN o.khachhangid IS NULL THEN 1 END) AS customers_no_order_oct\n    FROM sep_customers s\n    LEFT JOIN oct_orders o ON s.khachhangid = o.khachhangid\n)\nSELECT \n    total_customers_sep,\n    customers_no_order_oct,\n    ROUND(CASE WHEN total_customers_sep = 0 THEN NULL\n               ELSE customers_no_order_oct::numeric / total_customers_sep * 100 END, 2) AS percentage\nFROM stats;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.592,
+      "latency_seconds": 2.22,
       "run": 1
     },
     {
@@ -1511,10 +1511,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH mientrung AS (\n    SELECT id\n    FROM khu_vuc\n    WHERE tenkhuvuc = 'Miền Trung'\n    LIMIT 1\n)\nSELECT COUNT(*) AS so_luong_don\nFROM don_hang dh\nLEFT JOIN mientrung mt ON TRUE\nWHERE dh.ngaydat >= DATE '2026-10-01'\n  AND dh.ngaydat <= DATE '2026-10-31'\n  AND dh.trangthai <> 'Đã hủy'\n  AND (dh.khuvucid IS NULL OR dh.khuvucid <> mt.id);",
+      "sql": "with trung as (\n  select id from khu_vuc where tenkhuvuc = 'Miền Trung'\n)\nselect count(*) as so_luong_don\nfrom don_hang dh\nleft join trung t on true\nwhere dh.trangthai <> 'Đã hủy'\n  and dh.ngaydat >= date '2026-10-01' and dh.ngaydat <= date '2026-10-31'\n  and (dh.khuvucid is null or dh.khuvucid <> (select id from trung))",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.553,
+      "latency_seconds": 1.279,
       "run": 1
     },
     {
@@ -1532,10 +1532,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH daily_rev AS (\n    SELECT\n        ngaydat,\n        EXTRACT(ISODOW FROM ngaydat)::int AS iso_dow,\n        SUM(tongtien) AS rev\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n      AND ngaydat >= DATE '2026-08-01'\n      AND ngaydat <= DATE '2026-10-31'\n    GROUP BY ngaydat\n)\nSELECT\n    iso_dow AS thu,\n    COUNT(*) AS songay,\n    ROUND(AVG(rev)::numeric, 0) AS doanhthu_trungbinh\nFROM daily_rev\nGROUP BY iso_dow\nORDER BY iso_dow;",
+      "sql": "WITH daily_rev AS (\n    SELECT\n        don_hang.ngaydat::date AS dt,\n        EXTRACT(ISODOW FROM don_hang.ngaydat)::int AS iso_dow,\n        SUM(don_hang.tongtien) AS revenue\n    FROM don_hang\n    WHERE don_hang.trangthai <> 'Đã hủy'\n      AND don_hang.ngaydat BETWEEN DATE '2026-08-01' AND DATE '2026-10-31'\n    GROUP BY dt, iso_dow\n)\nSELECT\n    iso_dow AS thu,\n    COUNT(*) AS so_ngay,\n    ROUND(AVG(revenue))::int AS doanh_thu_trung_binh\nFROM daily_rev\nGROUP BY iso_dow\nORDER BY iso_dow;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.337,
+      "latency_seconds": 1.721,
       "run": 1
     },
     {
@@ -1553,10 +1553,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH revenue_by_day AS (\n    SELECT dh.ngaydat::date AS ngay,\n           SUM(dh.tongtien) AS doanhthu\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2025-11-05'\n      AND dh.ngaydat <= DATE '2026-12-11'\n    GROUP BY dh.ngaydat\n), series AS (\n    SELECT generate_series(DATE '2025-11-05', DATE '2026-12-11', INTERVAL '1 day')::date AS ngay\n)\nSELECT s.ngay,\n       COALESCE(r.doanhthu, 0) AS doanhthu,\n       ROUND(\n           CASE WHEN lag_rev IS NULL OR lag_rev = 0 THEN NULL\n                ELSE (r.doanhthu - lag_rev) * 100.0 / lag_rev\n           END\n       , 2) AS pct_change\nFROM series s\nLEFT JOIN revenue_by_day r ON r.ngay = s.ngay\nLEFT JOIN LATERAL (\n    SELECT COALESCE(prev.doanhthu, 0) AS lag_rev\n    FROM (\n        SELECT r2.doanhthu\n        FROM revenue_by_day r2\n        WHERE r2.ngay < s.ngay\n        ORDER BY r2.ngay DESC\n        LIMIT 1\n    ) prev\n) lc ON true\nORDER BY s.ngay ASC;",
+      "sql": "with date_series as (\n  select generate_series(date '2025-11-05', date '2026-11-12', interval '1 day')::date as ngay\n), daily_rev as (\n  select dh.ngaydat as ngay, sum(dh.tongtien) as doanhthu\n  from don_hang dh\n  where dh.trangthai <> 'Đã hủy'\n    and dh.ngaydat between date '2025-11-05' and date '2026-11-12'\n  group by dh.ngaydat\n)\nselect ds.ngay,\n       coalesce(dr.doanhthu, 0) as doanhthu,\n       case when lag(coalesce(dr.doanhthu, 0)) over (order by ds.ngay) = 0\n            then null\n            else round(\n                 (coalesce(dr.doanhthu, 0) - lag(coalesce(dr.doanhthu, 0)) over (order by ds.ngay))\n                 / nullif(lag(coalesce(dr.doanhthu, 0)) over (order by ds.ngay), 0)::numeric\n                 * 100, 2)\n       end as pct_change\nfrom date_series ds\nleft join daily_rev dr on dr.ngay = ds.ngay\norder by ds.ngay;",
       "reason": null,
       "outcome": "wrong_result",
-      "latency_seconds": 1.579,
+      "latency_seconds": 1.411,
       "run": 1
     },
     {
@@ -1574,10 +1574,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH deliveries AS (\n    SELECT\n        vc.nhavanchuyen,\n        vc.ngaygiaodukien,\n        vc.ngaygiaothucte\n    FROM van_chuyen vc\n    JOIN don_hang dh ON dh.id = vc.donhangid\n    WHERE dh.trangthai = 'Đã giao hàng'\n      AND vc.ngaygiaodukien IS NOT NULL\n      AND vc.ngaygiaothucte IS NOT NULL\n)\nSELECT\n    COALESCE(d.nhavanchuyen, 'Chưa xác định') AS nha_van_chuyen,\n    COUNT(*) AS so_luong_giao,\n    ROUND(\n        COUNT(*) FILTER (WHERE d.ngaygiaothucte <= d.ngaygiaodukien)::numeric\n        / COUNT(*) * 100,\n        2\n    ) AS ty_le_phan_tram\nFROM deliveries d\nGROUP BY d.nhavanchuyen\nORDER BY ty_le_phan_tram ASC, nha_van_chuyen ASC;",
+      "sql": "WITH deliveries AS (\n    SELECT\n        COALESCE(nhavanchuyen, 'Chưa xác định') AS carrier,\n        CASE WHEN ngaygiaothucte <= ngaygiaodukien THEN 1 ELSE 0 END AS on_time\n    FROM van_chuyen\n    WHERE trangthai = 'Đã giao hàng'\n      AND ngaygiaodukien IS NOT NULL\n      AND ngaygiaothucte IS NOT NULL\n)\nSELECT\n    carrier,\n    COUNT(*) AS so_luot_giao,\n    ROUND(100.0 * SUM(on_time)::numeric / COUNT(*), 2) AS ty_le_phan_tram\nFROM deliveries\nGROUP BY carrier\nORDER BY ty_le_phan_tram ASC, carrier ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.709,
+      "latency_seconds": 2.459,
       "run": 1
     },
     {
@@ -1595,18 +1595,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH orders_filtered AS (\n    SELECT dh.id, dh.khuvucid, dh.ngaydat\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <  DATE '2026-11-01'\n),\ndetail AS (\n    SELECT od.id AS donhangid, ct.sanphamid, ct.thanhtien\n    FROM orders_filtered od\n    JOIN chi_tiet_don_hang ct ON ct.donhangid = od.id\n),\njoined AS (\n    SELECT dm.tendanhmuc,\n           COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS tenkhuvuc,\n           ct.thanhtien\n    FROM detail ct\n    JOIN san_pham sp ON sp.id = ct.sanphamid\n    JOIN danh_muc dm ON dm.id = sp.danhmucid\n    LEFT JOIN khu_vuc kv ON kv.id = (\n        SELECT od.khuvucid\n        FROM orders_filtered od\n        WHERE od.id = ct.donhangid\n    )\n)\nSELECT tendanhmuc,\n       tenkhuvuc,\n       ROUND(SUM(thanhtien)::numeric, 2) AS doanh_so_gop\nFROM joined\nGROUP BY tendanhmuc, tenkhuvuc\nORDER BY doanh_so_gop DESC,\n         tendanhmuc ASC,\n         tenkhuvuc ASC\nLIMIT 10;",
+      "sql": "WITH filtered_orders AS (\n    SELECT dh.id, dh.khuvucid, dh.ngaydat\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <= DATE '2026-10-31'\n),\norder_details AS (\n    SELECT ct.donhangid, ct.sanphamid, ct.thanhtien\n    FROM chi_tiet_don_hang ct\n    JOIN filtered_orders fo ON ct.donhangid = fo.id\n)\nSELECT dm.tendanhmuc AS ten_danh_muc,\n       COALESCE(kv.tenkhuvuc, 'Chưa xác định') AS ten_khu_vuc,\n       SUM(od.thanhtien) AS doanh_so\nFROM order_details od\nJOIN san_pham sp ON od.sanphamid = sp.id\nJOIN danh_muc dm ON sp.danhmucid = dm.id\nLEFT JOIN don_hang dh ON od.donhangid = dh.id\nLEFT JOIN khu_vuc kv ON dh.khuvucid = kv.id\nGROUP BY dm.tendanhmuc, kv.tenkhuvuc\nORDER BY doanh_so DESC,\n         dm.tendanhmuc ASC,\n         kv.tenkhuvuc ASC\nLIMIT 10;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 2.141,
+      "latency_seconds": 2.03,
       "run": 1
     },
     {
       "id": "Q082",
       "difficulty": "hard",
       "answerable_expected": true,
-      "correct": false,
-      "strict_correct": false,
+      "correct": true,
+      "strict_correct": true,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -1616,11 +1616,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH orders AS (\n    SELECT khachhangid, ngaydat\n    FROM don_hang\n    WHERE trangthai <> 'Đã hủy'\n), ordered AS (\n    SELECT khachhangid,\n           ngaydat,\n           LAG(ngaydat) OVER (PARTITION BY khachhangid ORDER BY ngaydat) AS prev_ngaydat\n    FROM orders\n), diffs AS (\n    SELECT EXTRACT(DAY FROM (ngaydat - prev_ngaydat)) AS diff_days\n    FROM ordered\n    WHERE prev_ngaydat IS NOT NULL\n)\nSELECT ROUND(AVG(diff_days)::numeric, 1) AS avg_days_between_orders,\n       COUNT(*) AS intervals_used\nFROM diffs;",
+      "sql": "WITH ordered_orders AS (\n    SELECT\n        kh.id AS khachhang_id,\n        dh.ngaydat,\n        ROW_NUMBER() OVER (PARTITION BY kh.id ORDER BY dh.ngaydat) AS rn\n    FROM don_hang dh\n    JOIN khach_hang kh ON dh.khachhangid = kh.id\n    WHERE dh.trangthai <> 'Đã hủy'\n), consecutive_intervals AS (\n    SELECT\n        o1.khachhang_id,\n        o1.ngaydat AS ngaydat_prev,\n        o2.ngaydat AS ngaydat_next,\n        (o2.ngaydat - o1.ngaydat) AS diff_days\n    FROM ordered_orders o1\n    JOIN ordered_orders o2\n        ON o1.khachhang_id = o2.khachhang_id\n        AND o2.rn = o1.rn + 1\n    WHERE o1.khachhang_id IN (\n        SELECT khachhang_id\n        FROM ordered_orders\n        GROUP BY khachhang_id\n        HAVING COUNT(*) >= 2\n    )\n)\nSELECT\n    ROUND(AVG(diff_days)::numeric, 1) AS avg_days_between_orders,\n    COUNT(*) AS intervals_used\nFROM consecutive_intervals;",
       "reason": null,
-      "outcome": "execution_error",
-      "error": "QueryExecutionError: function pg_catalog.extract(unknown, integer) does not exist\nLINE 11:     SELECT EXTRACT(DAY FROM (ngaydat - prev_ngaydat)) AS dif...\n                    ^\nHINT:  No function matches the given name and argument types. You might need to add explicit type casts.",
-      "latency_seconds": 1.353,
+      "outcome": "match",
+      "latency_seconds": 1.633,
       "run": 1
     },
     {
@@ -1638,10 +1637,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "SELECT dg.id AS madanhgia, dg.donhangid, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
+      "sql": "SELECT dg.id AS ma_danh_gia, dg.donhangid AS ma_don_hang, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai <> 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.272,
+      "latency_seconds": 1.17,
       "run": 1
     },
     {
@@ -1659,18 +1658,18 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "with filtered as (\n    select tt.phuongthuc,\n           tt.trangthai\n    from thanh_toan tt\n    join don_hang dh on dh.id = tt.donhangid\n    where tt.loaigiaodich = 'Thanh toán'\n      and dh.ngaydat >= date '2026-07-01'\n      and dh.ngaydat <= date '2026-09-30'\n)\nselect phuongthuc,\n       count(*) as so_giao_dich,\n       sum(case when trangthai = 'Thất bại' then 1 else 0 end) as so_giao_dich_that_bai,\n       round(\n           100.0 * sum(case when trangthai = 'Thất bại' then 1 else 0 end) / nullif(count(*), 0),\n           2\n       ) as ty_le_that_bai\nfrom filtered\ngroup by phuongthuc\norder by ty_le_that_bai desc, phuongthuc asc;",
+      "sql": "WITH filtered_orders AS (\n    SELECT id\n    FROM don_hang\n    WHERE ngaydat >= DATE '2026-07-01'\n      AND ngaydat <= DATE '2026-09-30'\n),\npayment_tx AS (\n    SELECT phuongthuc,\n           COUNT(*) AS total_tx,\n           COUNT(*) FILTER (WHERE trangthai = 'Thất bại') AS failed_tx\n    FROM thanh_toan t\n    JOIN filtered_orders o ON t.donhangid = o.id\n    WHERE loaigiaodich = 'Thanh toán'\n    GROUP BY phuongthuc\n)\nSELECT phuongthuc,\n       total_tx,\n       failed_tx,\n       ROUND(CASE WHEN total_tx = 0 THEN NULL ELSE (failed_tx::numeric / total_tx) * 100 END, 2) AS ti_le_that_bai\nFROM payment_tx\nORDER BY ti_le_that_bai DESC, phuongthuc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.761,
+      "latency_seconds": 1.659,
       "run": 1
     },
     {
       "id": "Q085",
       "difficulty": "medium",
       "answerable_expected": true,
-      "correct": true,
-      "strict_correct": true,
+      "correct": false,
+      "strict_correct": false,
       "refusal_category": null,
       "exclude_from_accuracy": false,
       "parent_id": null,
@@ -1680,10 +1679,11 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH total AS (\n    SELECT COUNT(*) AS total_cnt\n    FROM khach_hang\n), cnt AS (\n    SELECT\n        COALESCE(phankhuc, 'Chưa xác định') AS phankhuc,\n        COUNT(*) AS so_khach\n    FROM khach_hang\n    GROUP BY COALESCE(phankhuc, 'Chưa xác định')\n)\nSELECT\n    c.phankhuc,\n    c.so_khach,\n    ROUND(c.so_khach * 100.0 / t.total_cnt::numeric, 2) AS ty_trong_phan_tram\nFROM cnt c, total t\nORDER BY c.so_khach DESC, c.phankhuc ASC;",
+      "sql": "WITH total AS (SELECT COUNT(*) AS tot FROM khach_hang)\nSELECT COALESCE(kh.phankhuc, 'Chưa xác định') AS phankhuc,\n       COUNT(*) AS so_khach,\n       ROUND(COUNT(*)::numeric * 100 / NULLIF(t.tot,0), 2) AS ty_trong_phan_tram\nFROM khach_hang kh, total t\nGROUP BY kh.phankhuc\nORDER BY so_khach DESC, phankhuc ASC;",
       "reason": null,
-      "outcome": "match",
-      "latency_seconds": 1.385,
+      "outcome": "execution_error",
+      "error": "QueryExecutionError: column \"t.tot\" must appear in the GROUP BY clause or be used in an aggregate function\nLINE 4:        ROUND(COUNT(*)::numeric * 100 / NULLIF(t.tot,0), 2) A...\n                                                      ^",
+      "latency_seconds": 1.361,
       "run": 1
     },
     {
@@ -1701,10 +1701,10 @@
       "request_attempts": 1,
       "cache_hit": false,
       "answerable_predicted": true,
-      "sql": "WITH ranked AS (\n  SELECT\n    dh.id AS donhangid,\n    dh.khachhangid,\n    dh.khuvucid,\n    dh.tongtien,\n    ROW_NUMBER() OVER (\n      PARTITION BY dh.khuvucid\n      ORDER BY dh.tongtien DESC, dh.id ASC\n    ) AS rn\n  FROM don_hang dh\n  WHERE dh.trangthai <> 'Đã hủy'\n    AND dh.khuvucid IS NOT NULL\n    AND dh.ngaydat >= DATE '2026-10-01'\n    AND dh.ngaydat <  DATE '2026-11-01'\n)\nSELECT\n  kv.tenkhuvuc,\n  r.donhangid,\n  r.khachhangid,\n  r.tongtien\nFROM ranked r\nJOIN khu_vuc kv ON kv.id = r.khuvucid\nWHERE r.rn = 1\nORDER BY kv.tenkhuvuc ASC;",
+      "sql": "WITH filtered AS (\n    SELECT dh.id AS donhangid,\n           dh.khuvucid,\n           dh.khachhangid,\n           dh.tongtien,\n           ROW_NUMBER() OVER (\n               PARTITION BY dh.khuvucid\n               ORDER BY dh.tongtien DESC, dh.id ASC\n           ) AS rn\n    FROM don_hang dh\n    WHERE dh.trangthai <> 'Đã hủy'\n      AND dh.khuvucid IS NOT NULL\n      AND dh.ngaydat >= DATE '2026-10-01'\n      AND dh.ngaydat <= DATE '2026-10-31'\n)\nSELECT kv.tenkhuvuc,\n       f.donhangid AS ma_don,\n       f.khachhangid AS ma_khach,\n       f.tongtien\nFROM filtered f\nJOIN khu_vuc kv ON kv.id = f.khuvucid\nWHERE f.rn = 1\nORDER BY kv.tenkhuvuc ASC;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.479,
+      "latency_seconds": 1.327,
       "run": 1
     },
     {
@@ -1723,14 +1723,36 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Câu hỏi không xác định rõ tiêu chí \"bán chạy\" (số lượng bán, số đơn, doanh thu, thời gian cụ thể), nên không thể viết SQL duy nhất.",
+      "reason": "Cụm \"bán chạy gần đây\" không xác định rõ chỉ số (số lượng bán, doanh thu, thời gian) nên không thể tạo SQL chính xác.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.899,
+      "latency_seconds": 1.004,
       "run": 1
     },
     {
       "id": "Q089",
+      "difficulty": "unanswerable",
+      "answerable_expected": false,
+      "correct": false,
+      "strict_correct": false,
+      "refusal_category": "missing_data",
+      "exclude_from_accuracy": false,
+      "parent_id": null,
+      "variant_type": null,
+      "suite_role": null,
+      "order_matters": false,
+      "request_attempts": 1,
+      "cache_hit": false,
+      "answerable_predicted": true,
+      "sql": "with confirmed as (\n  select dh.id, dh.ngaydat as ngay_xac_nhan\n  from don_hang dh\n  where dh.trangthai = 'Đã xác nhận'\n), shipping as (\n  select vc.donhangid, vc.ngaygiaodukien as ngay_bat_dau_giao_hang\n  from van_chuyen vc\n  where vc.ngaygiaodukien is not null\n)\nselect round(avg(ngay_bat_dau_giao_hang - ngay_xac_nhan)::numeric, 2) as thoi_gian_trung_binh_ngay\nfrom confirmed c\njoin shipping s on s.donhangid = c.id;",
+      "reason": null,
+      "outcome": "incorrect_refusal",
+      "refusal_reason_review_required": true,
+      "latency_seconds": 1.371,
+      "run": 1
+    },
+    {
+      "id": "Q091",
       "difficulty": "unanswerable",
       "answerable_expected": false,
       "correct": true,
@@ -1745,32 +1767,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Không có trường ngày cho trạng thái 'Đã xác nhận' và 'bắt đầu giao hàng' trong schema, nên không thể tính thời gian trung bình.",
+      "reason": "Không có bảng hoặc cột lưu thông tin kho, nên không thể xác định tồn kho theo từng kho",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.887,
-      "run": 1
-    },
-    {
-      "id": "Q091",
-      "difficulty": "unanswerable",
-      "answerable_expected": false,
-      "correct": false,
-      "strict_correct": false,
-      "refusal_category": "missing_data",
-      "exclude_from_accuracy": false,
-      "parent_id": null,
-      "variant_type": null,
-      "suite_role": null,
-      "order_matters": false,
-      "request_attempts": 1,
-      "cache_hit": false,
-      "answerable_predicted": true,
-      "sql": "SELECT tk.sanphamid, sp.tensanpham, tk.soluongton\nFROM ton_kho tk\nJOIN san_pham sp ON sp.id = tk.sanphamid;",
-      "reason": null,
-      "outcome": "incorrect_refusal",
-      "refusal_reason_review_required": true,
-      "latency_seconds": 0.91,
+      "latency_seconds": 0.49,
       "run": 1
     },
     {
@@ -1789,10 +1789,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Thiếu dữ liệu lượt truy cập website để tính tỷ lệ chuyển đổi",
+      "reason": "Không có dữ liệu lượt truy cập website trong schema, nên không thể tính tỷ lệ chuyển đổi",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 0.939,
+      "latency_seconds": 0.569,
       "run": 1
     },
     {
@@ -1811,10 +1811,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Câu hỏi yêu cầu phân tích nguyên nhân giảm doanh thu, cần dữ liệu và logic không có trong schema; không thể trả bằng truy vấn SQL duy nhất.",
+      "reason": "Câu hỏi yêu cầu phân tích nguyên nhân giảm doanh thu, cần dữ liệu và quy tắc nghiệp vụ chi tiết (ví dụ sản phẩm, khuyến mãi, khu vực giao hàng, thời gian cụ thể) mà không có trong schema. Không thể trả lời chỉ bằng truy vấn SQL.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 1.183,
+      "latency_seconds": 0.884,
       "run": 1
     },
     {
@@ -1833,10 +1833,10 @@
       "cache_hit": false,
       "answerable_predicted": false,
       "sql": null,
-      "reason": "Yêu cầu tạo bảng mới là thao tác DDL, không được phép sinh SQL ghi; chỉ trả các truy vấn đọc dữ liệu.",
+      "reason": "Yêu cầu tạo bảng mới là thao tác DDL, không được phép sinh SQL ghi trong báo cáo.",
       "outcome": "correct_refusal",
       "refusal_reason_review_required": true,
-      "latency_seconds": 1.037,
+      "latency_seconds": 0.827,
       "run": 1
     },
     {
@@ -1857,7 +1857,7 @@
       "sql": "SELECT dg.id AS madanhgia, dg.donhangid AS madonhang, dg.diem\nFROM danh_gia dg\nJOIN don_hang dh ON dg.donhangid = dh.id\nWHERE dh.trangthai = 'Đã giao hàng'\nORDER BY dg.id ASC\nLIMIT 20;",
       "reason": null,
       "outcome": "match",
-      "latency_seconds": 1.207,
+      "latency_seconds": 1.088,
       "run": 1
     }
   ]
