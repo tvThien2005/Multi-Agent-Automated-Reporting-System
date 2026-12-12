@@ -1,8 +1,10 @@
 # Duyệt 70 câu dev — benchmark v5 (98 câu)
 
-Nguồn chuẩn: `questions.jsonl`. Chưa tự động duyệt nghiệp vụ. Không chứa held-out.
+Nguồn chuẩn: `questions.jsonl`. Không chứa held-out.
 
-SHA256 nguồn: `121653c2adcd78f2c67ec1869065171914fc1f4f024e2af54a2a6cefd15d94f6`
+Trạng thái duyệt: 70/70 câu dev được đánh dấu `approved`.
+
+SHA256 nguồn: `3b790db37b5017e5ea8d40d66fa3fab7a35cd8bb18ce257fcf08638c98a44c35`
 
 Thứ tự cột/alias không bị chấm; thứ tự dòng theo yêu cầu. Câu hỏi dùng chung định nghĩa trong `configs/business_notes.md`.
 

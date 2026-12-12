@@ -82,6 +82,7 @@ logs/
 .langsmith/
 .langfuse/
 eval/cache/
+eval/results/
 .gitignore
 .Thiet_Ke_Giao_dien_admin.html
 # ==============================================================================

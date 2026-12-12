@@ -178,13 +178,15 @@ def test_main_v5_distribution_and_noisy_parent_contract():
     assert len(records) == 98
     assert Counter(q["split"] for q in records) == {"dev": 70, "heldout": 28}
     assert Counter(q["difficulty"] for q in records) == {
-        "easy": 23,
+        "easy": 22,
         "medium": 35,
         "hard": 19,
-        "unanswerable": 21,
+        "unanswerable": 22,
     }
     assert sum(q.get("exclude_from_accuracy", False) for q in records) == 1
     by_id = {q["id"]: q for q in records}
+    assert not by_id["Q032"]["answerable"]
+    assert by_id["Q032"]["refusal_category"] == "unsafe_request"
     for q in read_jsonl(Path("eval/robustness_noisy.jsonl")):
         parent = by_id[q["parent_id"]]
         assert parent["split"] == "dev"

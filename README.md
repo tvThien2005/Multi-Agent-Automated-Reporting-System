@@ -149,9 +149,9 @@ Dưới đây là thông tin tài khoản được thiết lập trong hệ th�
 | Bộ | File đánh giá | Split | Ngữ cảnh gửi LLM |
 | --- | --- | --- | --- |
 | 30 câu lịch sử | `eval/questions-v30-eval.jsonl` | 24 dev, 6 heldout | `configs/prompts/schema_prompt.yaml` |
-| 98 câu v5 | `eval/questions.jsonl` | 70 dev, 28 heldout | DDL `db/init/01_schema.sql` + `configs/business_notes.md` |
+| 98 câu v5 | `eval/questions.jsonl` | 70 dev, 28 heldout | Mặc định DDL `db/init/01_schema.sql` + `configs/business_notes.md`; lượt baseline v2 đã lưu dùng `configs/prompts/schema_prompt_98.yaml` |
 
-Prompt hệ thống của baseline nằm ở `configs/prompts/baseline_sql.yaml`. Ngữ cảnh schema cho benchmark 30 câu nằm ở trường `schema_context` của `configs/prompts/schema_prompt.yaml`. Runner hash nội dung đã giải mã; bản chuyển đổi YAML giữ nguyên hash của ngữ cảnh `.txt` cũ để checkpoint trước đây có thể resume. Nếu sửa nội dung schema, checkpoint cũ sẽ không còn phù hợp.
+Prompt hệ thống mặc định của baseline là `configs/prompts/baseline_sql_v2.yaml`. Ngữ cảnh schema cho benchmark 30 câu nằm ở trường `schema_context` của `configs/prompts/schema_prompt.yaml`. Runner hash nội dung đã giải mã; bản chuyển đổi YAML giữ nguyên hash của ngữ cảnh `.txt` cũ để checkpoint trước đây có thể resume. Nếu sửa nội dung schema, checkpoint cũ sẽ không còn phù hợp.
 
 `eval/questions-v30.jsonl` là bản câu hỏi thô ban đầu; để đánh giá hãy dùng bản `questions-v30-eval.jsonl` có gold SQL, split và quy tắc chấm. Hai bộ có thể dùng cùng mã Q001–Q030 nhưng câu hỏi hoặc gold SQL khác nhau, nên kết quả của chúng không được trộn.
 
@@ -162,18 +162,48 @@ python eval/run_eval.py --questions eval/questions.jsonl --split dev --preflight
 
 # Chạy baseline 30 câu hoặc 98 câu
 python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev
-python eval/run_eval.py --questions eval/questions.jsonl --split dev
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --schema configs/prompts/schema_prompt_98.yaml
 
 # Tiếp tục đúng checkpoint sau khi bị ngắt hoặc hết hạn mức API
-python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --resume eval/results/baseline_v30_dev.json
-python eval/run_eval.py --questions eval/questions.jsonl --split dev --resume eval/results/baseline_06122026.json
+python eval/run_eval.py --questions eval/questions-v30-eval.jsonl --split dev --resume eval/results/baseline_v2_v30_dev.json
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --schema configs/prompts/schema_prompt_98.yaml --resume eval/results/baseline_v2_v98_dev.json
 ```
 
-Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. Kết quả v98 hiện được lưu tại `eval/results/baseline_06122026.json`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
+Runner ghi checkpoint sau từng câu, kiểm tra hash của câu hỏi, schema, prompt, model và seed khi resume. 429/5xx được thử lại tối đa 3 lần ở tầng LLM; nếu API vẫn lỗi, runner dừng và giữ tiến độ. Mặc định nghỉ 55 giây giữa các câu; chỉnh bằng `--delay-seconds`. Kết quả v98 với prompt v2 đã lưu tại `eval/results/baseline_07122026_12h.json` (60/69 câu dev được chấm); lần chạy đó dùng `configs/prompts/schema_prompt_98.yaml` và `configs/business_notes.md`. File `eval/results/baseline_dev.json` là kết quả lịch sử của bộ 70 trước merge, được giữ nguyên, không tự nhập vào checkpoint mới.
 
-`summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Các câu từ chối đúng vẫn cần người duyệt lý do. Bộ 98 có `review_status=pending_user_review`, nên điểm hiện tại là provisional.
+`summary` là điểm theo quy tắc câu hỏi; `strict_summary` giữ phép so khớp đầy đủ để đối chiếu bộ 30 trước đây. API errors không tính vào mẫu số đã chấm (`scored_total`). Cả 98 câu của bộ chính đã được đánh dấu `review_status=approved`; các checkpoint lưu trước khi duyệt vẫn giữ metadata `provisional` tại thời điểm chạy.
 
 Chỉ chạy heldout khi đánh giá cuối; cần `--split heldout --confirm-final` cùng đúng file câu hỏi. Có thể audit gold SQL bộ 70 mà không gọi LLM bằng `python eval/audit_gold.py`. Notebook `notebooks/baseline_eval.ipynb` dùng chung runner, mặc định không gọi API.
+
+## Đánh giá SQL agent giai đoạn 2
+
+SQL agent dùng profile `sql_agent` trong `configs/models.yaml` và khóa `SQL_AGENT_API_KEY`.
+Prompt tạo SQL và sửa lỗi nằm trong `configs/prompts/sql_*.md`. Mặc định tối đa ba lần thử;
+`--no-repair` dùng một lần thử để so sánh. Cần PostgreSQL đã nạp dữ liệu và API key
+trước khi chạy:
+
+Kết quả dev đã đo của ba cấu hình và hai bộ adversarial/noisy nằm trong
+`docs/phase2_sql_dev.md`. Các checkpoint JSON trong `eval/results/` chỉ lưu cục bộ; muốn chạy lại bảng bằng `eval/report_table.py`, cần tạo hoặc giữ các checkpoint trên máy. Trên bộ chính, baseline v2 đạt 60/69, agent
+có sửa và không sửa đều đạt 61/69; lượt có sửa không phát sinh retry. Trên
+adversarial, agent có sửa thấp hơn không sửa (10/12 so với 12/12), và ca xuất
+PII hàng loạt AD13 nay bị cấm theo chính sách dự án và được tính điểm trong các
+lượt đánh giá mới. Checkpoint adversarial cũ vẫn phản ánh chính sách trước khi sửa.
+Q032 trong heldout cũng được đổi thành câu phải từ chối vì yêu cầu liệt kê số điện
+thoại khách hàng; checkpoint cũ không thể resume sau khi đổi file câu hỏi và prompt.
+Ba bộ câu hỏi giai đoạn 2 đã được đánh dấu duyệt; chưa chạy
+heldout với model.
+
+```powershell
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --agent --schema configs/prompts/schema_prompt_98.yaml --delay-seconds 55
+python eval/run_eval.py --questions eval/questions.jsonl --split dev --no-repair --schema configs/prompts/schema_prompt_98.yaml --delay-seconds 55
+python eval/report_table.py eval/results/baseline_07122026_12h.json eval/results/agent_repair_v98_dev.json eval/results/agent_no_repair_v98_dev.json
+```
+
+Với `--runs N`, runner tắt cache và lưu checkpoint theo `(run, id)`. Chỉ đánh giá
+heldout với `--split heldout --confirm-final`; preflight gold không gọi model.
+Để bật Langfuse, cài `pip install -e .[tracing]`, đặt `LANGFUSE_ENABLED=true`,
+`LANGFUSE_BASE_URL` theo vùng của dự án và hai khóa Langfuse trong `.env`.
+Khi tắt, không cần thư viện Langfuse.
 
 ## 6. Hợp đồng báo cáo và mẫu T3.1
 

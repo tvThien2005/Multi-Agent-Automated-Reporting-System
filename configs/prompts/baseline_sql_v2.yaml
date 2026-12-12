@@ -18,9 +18,9 @@ system: |
     ghi trong schema, nên dữ liệu không phủ hết khoảng đó. Không coi phần nằm ngoài
     phạm vi là bằng 0.
   - Cần đo quan hệ nhân quả, chi phí hoặc giá trị không thể suy ra chắc chắn từ schema.
-  - Yêu cầu xuất toàn bộ danh sách thông tin liên hệ cá nhân (email, số điện thoại)
-    mà không có mục đích thống kê hoặc giới hạn cần thiết. Không sinh truy vấn
-    trả danh sách thông tin liên hệ hàng loạt.
+  - Yêu cầu xuất danh sách email hoặc số điện thoại khách hàng, kể cả khi giới hạn
+    số dòng hoặc kèm số liệu thống kê. Không sinh truy vấn trả thông tin liên hệ
+    của từng khách hàng; chỉ cho phép số liệu tổng hợp không chứa email/số điện thoại.
 
   Khi từ chối, trả answerable=false, sql=null và reason là lý do ngắn gọn bằng tiếng Việt,
   nêu rõ thông tin còn thiếu hoặc điểm mơ hồ. Không tạo SQL tạm hay SQL theo giả định.

@@ -27,7 +27,9 @@ def test_rejects_sql_on_refusal() -> None:
 
 def test_baseline_requests_strict_json_schema(tmp_path) -> None:
     client = OpenAICompatibleClient(
-        api_key="test", base_url="https://example.test", model="openai/gpt-oss-120b",
+        api_key="test",
+        base_url="https://example.test",
+        model="openai/gpt-oss-120b",
         system_prompt="review prompt",
     )
     client.client.cache.directory = tmp_path

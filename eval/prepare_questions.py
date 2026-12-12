@@ -47,8 +47,22 @@ METADATA = {
 }
 
 ORDER_MATTERS = {
-    "Q003", "Q007", "Q009", "Q011", "Q013", "Q014", "Q015", "Q016", "Q018", "Q019",
-    "Q020", "Q021", "Q022", "Q024", "Q026", "Q027",
+    "Q003",
+    "Q007",
+    "Q009",
+    "Q011",
+    "Q013",
+    "Q014",
+    "Q015",
+    "Q016",
+    "Q018",
+    "Q019",
+    "Q020",
+    "Q021",
+    "Q022",
+    "Q024",
+    "Q026",
+    "Q027",
 }
 
 # Scoring changes agreed after the first v30 baseline. Keep these in the

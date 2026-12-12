@@ -66,8 +66,10 @@ def test_column_permutation_must_be_consistent_for_every_row() -> None:
 def test_column_permutation_preserves_duplicates_and_row_order() -> None:
     assert not results_match([(1, 2), (1, 2)], [(2, 1)], ignore_column_order=True)
     assert not results_match(
-        [(1, 20), (2, 30)], [(30, 2), (20, 1)],
-        order_matters=True, ignore_column_order=True,
+        [(1, 20), (2, 30)],
+        [(30, 2), (20, 1)],
+        order_matters=True,
+        ignore_column_order=True,
     )
     assert not results_match([(1, 2)], [(1, 2, 3)], ignore_column_order=True)
 
@@ -76,8 +78,9 @@ def test_per_question_extra_limit_and_empty_result_width() -> None:
     assert results_match([(1, 100)], [(1, "a", "b", "c", 100)], max_extra_columns=3)
     assert not results_match([(1, 100)], [(1, "a", "b", "c", 100)], max_extra_columns=2)
     assert not results_match([], [], expected_column_count=2, actual_column_count=1)
-    assert results_match([], [], expected_column_count=2, actual_column_count=3,
-                         max_extra_columns=1)
+    assert results_match(
+        [], [], expected_column_count=2, actual_column_count=3, max_extra_columns=1
+    )
 
 
 def test_score_columns_are_case_insensitive_and_booleans_need_a_policy() -> None:

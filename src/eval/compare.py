@@ -55,7 +55,9 @@ def results_match(
         type(max_extra_columns) is not int or max_extra_columns < 0
     ):
         raise ValueError("max_extra_columns must be a non-negative integer.")
-    extra_limit = max_extra_columns if max_extra_columns is not None else (2 if allow_extra_columns else 0)
+    extra_limit = (
+        max_extra_columns if max_extra_columns is not None else (2 if allow_extra_columns else 0)
+    )
     expected_source = list(expected_rows)
     actual_source = list(actual_rows)
     if score_columns is not None:
@@ -63,7 +65,10 @@ def results_match(
         if not required or len(required) != len(set(required)):
             raise ValueError("score_columns must contain unique column names.")
         expected_source = [
-            {column: {key.lower(): value for key, value in row.items()}[column] for column in required}
+            {
+                column: {key.lower(): value for key, value in row.items()}[column]
+                for column in required
+            }
             for row in expected_source
         ]
     expected = normalize_rows(expected_source, decimal_places=decimal_places)

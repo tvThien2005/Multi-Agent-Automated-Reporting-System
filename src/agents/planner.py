@@ -194,7 +194,9 @@ def resolve_date_ranges(
             year -= 1
         start = date(year, start_month, 1)
         if start > reference_date:
-            raise FuturePeriodError("Requested month range starts after the dataset reference date.")
+            raise FuturePeriodError(
+                "Requested month range starts after the dataset reference date."
+            )
         end_day = calendar.monthrange(year, end_month)[1]
         return [
             DateRange(
@@ -255,11 +257,7 @@ def resolve_date_ranges(
         if start > reference_date:
             raise FuturePeriodError("Requested quarter starts after the dataset reference date.")
         quarter_end = date(year, end_month, calendar.monthrange(year, end_month)[1])
-        return [
-            DateRange(
-                f"quý {quarter_number}/{year}", start, min(quarter_end, reference_date)
-            )
-        ]
+        return [DateRange(f"quý {quarter_number}/{year}", start, min(quarter_end, reference_date))]
 
     year_match = YEAR_PATTERN.search(request_vi)
     if year_match:
@@ -452,7 +450,9 @@ class Planner:
         if not selected or len(selected) != len(set(selected)):
             raise PlannerError("Supported plans require unique template IDs.")
         if selected == [CUSTOM_TEMPLATE_ID]:
-            if any(not section.id.startswith(f"{CUSTOM_TEMPLATE_ID}.") for section in plan.sections):
+            if any(
+                not section.id.startswith(f"{CUSTOM_TEMPLATE_ID}.") for section in plan.sections
+            ):
                 raise PlannerError("Custom plan sections must use 'custom.<section_id>' IDs.")
             if any(not section.questions for section in plan.sections):
                 raise PlannerError("Every custom section needs a data question.")
@@ -480,9 +480,7 @@ class Planner:
                     f"Plan is missing required sections: {sorted(required_ids - actual_ids)}"
                 )
             if any(
-                not any(
-                    section.questions for section in plan.sections if section.id == section_id
-                )
+                not any(section.questions for section in plan.sections if section.id == section_id)
                 for section_id in required_ids
             ):
                 raise PlannerError("Every required section needs a data question.")
@@ -500,9 +498,7 @@ class Planner:
                 invalid_dates = {
                     raw_date
                     for raw_date in found_dates
-                    if not _date_within_bounds(
-                        raw_date, min_date=min_order_date, max_date=anchor
-                    )
+                    if not _date_within_bounds(raw_date, min_date=min_order_date, max_date=anchor)
                 }
             if invalid_dates:
                 raise PlannerError(
@@ -520,8 +516,7 @@ class Planner:
                 raise PlannerError("Every data question needs an explicit allowed date range.")
             if any(
                 not any(
-                    start in question.text_vi and end in question.text_vi
-                    for question in questions
+                    start in question.text_vi and end in question.text_vi for question in questions
                 )
                 for start, end in valid_pairs
             ):

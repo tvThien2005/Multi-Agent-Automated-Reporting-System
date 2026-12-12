@@ -23,7 +23,8 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
                 "order_matters": False,
             },
             ensure_ascii=False,
-        ) + "\n",
+        )
+        + "\n",
         encoding="utf-8",
     )
     output = tmp_path / "result.json"
@@ -60,7 +61,17 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
     monkeypatch.setattr(
         sys,
         "argv",
-        ["run_eval.py", "--questions", str(questions), "--benchmark-profile", "v30", "--output", str(output), "--delay-seconds", "0"],
+        [
+            "run_eval.py",
+            "--questions",
+            str(questions),
+            "--benchmark-profile",
+            "v30",
+            "--output",
+            str(output),
+            "--delay-seconds",
+            "0",
+        ],
     )
 
     assert run_eval.main() == 0
@@ -74,8 +85,9 @@ def test_eval_sends_configured_schema_prompt_and_keeps_ddl_allowlist(monkeypatch
     assert "don_hang" in observed["allowed_tables"]
     result = json.loads(output.read_text(encoding="utf-8"))
     assert Path(result["schema_prompt_file"]) == Path("configs/prompts/schema_prompt.yaml")
-    assert result["schema_sha256"] == hashlib.sha256(
-        observed["schema_context"].encode("utf-8")
-    ).hexdigest()
+    assert (
+        result["schema_sha256"]
+        == hashlib.sha256(observed["schema_context"].encode("utf-8")).hexdigest()
+    )
     assert Path(result["ddl_schema_file"]) == Path("db/init/01_schema.sql")
     assert result["summary"]["overall"]["correct"] == 1

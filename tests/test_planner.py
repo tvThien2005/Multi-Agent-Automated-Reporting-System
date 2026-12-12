@@ -371,7 +371,11 @@ def test_strict_response_schema_requires_all_fields_of_each_object() -> None:
 @pytest.mark.parametrize(
     ("request_vi", "expected_start", "expected_end"),
     [
-        ("Tạo báo cáo so sánh doanh thu trong 10 tháng gần nhất", date(2026, 2, 1), date(2026, 11, 12)),
+        (
+            "Tạo báo cáo so sánh doanh thu trong 10 tháng gần nhất",
+            date(2026, 2, 1),
+            date(2026, 11, 12),
+        ),
         ("So sánh doanh thu 12 tháng gần nhất", date(2025, 12, 1), date(2026, 11, 12)),
         ("Báo cáo doanh thu quý 3 năm 2026", date(2026, 7, 1), date(2026, 9, 30)),
         ("Báo cáo doanh thu năm 2026", date(2026, 1, 1), date(2026, 11, 12)),

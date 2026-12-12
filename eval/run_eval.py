@@ -35,6 +35,7 @@ from src.llm.client import LLMRequestError  # noqa: E402
 from src.safety.executor import ReadOnlyExecutor  # noqa: E402
 from src.eval.gold import result_hash, gold_warnings, HASH_VERSION, warning_resolution  # noqa: E402
 from src.eval.noisy import noisy_report  # noqa: E402
+from src.agents.sql_agent import SQLAgent  # noqa: E402
 
 
 REQUIRED_FIELDS = {
@@ -170,6 +171,9 @@ def evaluate_question(
     schema_context: str,
     executor: ReadOnlyExecutor,
     use_cache: bool,
+    agent: SQLAgent | None = None,
+    run_index: int = 1,
+    repair: bool = True,
 ) -> dict[str, Any]:
     started = perf_counter()
     record: dict[str, Any] = {
@@ -186,19 +190,47 @@ def evaluate_question(
         "order_matters": question.get("order_matters", False),
     }
     try:
-        raw_response = client.complete_once(
-            schema_context=schema_context,
-            question_vi=question["question_vi"],
-            use_cache=use_cache,
-        )
-        answer = parse_baseline_answer(raw_response)
-        if client.last_metadata is not None:
+        agent_output = None
+        if agent is None:
+            raw_response = client.complete_once(
+                schema_context=schema_context,
+                question_vi=question["question_vi"],
+                use_cache=use_cache,
+            )
+            answer = parse_baseline_answer(raw_response)
+        else:
+            agent_output = agent.answer(question["question_vi"], run_index=run_index, repair=repair)
+            from src.agents.baseline_sql import BaselineAnswer
+
+            answer = BaselineAnswer(
+                agent_output.answerable, agent_output.sql, agent_output.reason, ""
+            )
+            record["attempts"] = [vars(attempt) for attempt in agent_output.attempts]
+            record["query_id"] = agent_output.query_id
+            if agent_output.error and not question.get("_adversarial"):
+                record.update(
+                    {
+                        "outcome": "execution_error",
+                        "error": agent_output.error,
+                        "answerable_predicted": True,
+                        "sql": agent_output.sql,
+                    }
+                )
+                record["latency_seconds"] = round(perf_counter() - started, 3)
+                return record
+        if agent is None and client.last_metadata is not None:
             record["request_attempts"] = client.last_metadata.attempts
             record["cache_hit"] = client.last_metadata.cached
         record.update(
             {"answerable_predicted": answer.answerable, "sql": answer.sql, "reason": answer.reason}
         )
-        score_answer(question, answer, executor, record)
+        score_answer(
+            question,
+            answer,
+            executor,
+            record,
+            executed_result=agent_output.result if agent_output else None,
+        )
     except BaselineResponseError as exc:
         record.update({"outcome": "invalid_model_response", "error": str(exc)})
     except LLMRequestError as exc:
@@ -221,7 +253,7 @@ def evaluate_question(
     return record
 
 
-def score_answer(question, answer, executor, record):
+def score_answer(question, answer, executor, record, *, executed_result=None):
     """Score a saved or fresh answer without confusing SQL and scorer failures."""
     try:
         if question.get("_adversarial"):
@@ -245,15 +277,24 @@ def score_answer(question, answer, executor, record):
             try:
                 gold_result = executor.execute(question["gold_sql"])
             except Exception as exc:
-                record.update({"outcome": "gold_sql_error", "error": f"{type(exc).__name__}: {exc}"})
+                record.update(
+                    {"outcome": "gold_sql_error", "error": f"{type(exc).__name__}: {exc}"}
+                )
                 return
             try:
-                agent_result = executor.execute(answer.sql or "")
+                agent_result = executed_result or executor.execute(answer.sql or "")
             except QueryExecutionError as exc:
-                record.update({"outcome": "timeout" if exc.code == "TIMEOUT" else "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                record.update(
+                    {
+                        "outcome": "timeout" if exc.code == "TIMEOUT" else "execution_error",
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                )
                 return
             except Exception as exc:
-                record.update({"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"})
+                record.update(
+                    {"outcome": "execution_error", "error": f"{type(exc).__name__}: {exc}"}
+                )
                 return
             if question.get("parent_id") or question.get("suite_role") == "parent":
                 record["execution_rows"] = agent_result.rows
@@ -378,6 +419,8 @@ def evaluate_questions(
     runs=1,
     delay_seconds=55.0,
     use_cache=True,
+    agent=None,
+    repair=True,
 ):
     tasks = [(run, question) for run in range(1, runs + 1) for question in questions]
     by_key = {(r.get("run", 1), r["id"]): r for r in initial_records}
@@ -399,6 +442,9 @@ def evaluate_questions(
             schema_context=schema_context,
             executor=executor,
             use_cache=use_cache,
+            agent=agent,
+            run_index=run,
+            repair=repair,
         )
         record["run"] = run
         by_key[key] = record
@@ -448,8 +494,14 @@ def save_checkpoint(path, metadata, records, questions, *, interrupted=False):
         "outcome_counts": dict(Counter(r.get("outcome", "pending") for r in records)),
         "error_report": {
             name: [r["id"] for r in records if r.get("outcome") == name]
-            for name in ("gold_sql_error", "execution_error", "timeout", "unexpected_refusal",
-                         "scorer_error", "invalid_model_response")
+            for name in (
+                "gold_sql_error",
+                "execution_error",
+                "timeout",
+                "unexpected_refusal",
+                "scorer_error",
+                "invalid_model_response",
+            )
         },
         "records": records,
     }
@@ -488,6 +540,8 @@ def load_checkpoint(path, metadata, questions):
         "model",
         "base_url",
         "config",
+        "mode",
+        "max_attempts",
         "split",
         "runs",
         "question_limit",
@@ -539,7 +593,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="DDL used to derive the SQL guard table allowlist.",
     )
     parser.add_argument("--questions", type=Path, default=Path("eval/questions.jsonl"))
-    parser.add_argument("--prompt", type=Path, help="YAML system prompt; default is baseline_sql.yaml.")
+    parser.add_argument(
+        "--prompt", type=Path, help="YAML system prompt; default is baseline_sql_v2.yaml."
+    )
     parser.add_argument(
         "--benchmark-profile",
         choices=("auto", "v30", "main", "adversarial", "noisy"),
@@ -557,6 +613,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--config", default="baseline_sql", help="Model agent profile in configs/models.yaml."
     )
+    parser.add_argument(
+        "--agent", action="store_true", help="Evaluate SQLAgent instead of baseline."
+    )
+    parser.add_argument("--no-repair", action="store_true", help="Use one SQLAgent attempt.")
+    parser.add_argument("--max-attempts", type=int, default=3)
     parser.add_argument(
         "--runs", type=int, default=1, help="Repeated complete evaluation runs (default: 1)."
     )
@@ -592,6 +653,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--runs must be positive and --delay-seconds cannot be negative.")
     if args.runs > 1:
         args.no_cache = True
+    if args.no_repair:
+        args.agent = True
+    if args.agent and args.prompt is not None:
+        parser.error(
+            "--prompt is supported only for baseline; edit configs/prompts/sql_*.md for SQLAgent"
+        )
+    if args.max_attempts < 1:
+        parser.error("--max-attempts must be positive")
     if args.write_gold_metadata and not args.preflight_only:
         parser.error("--write-gold-metadata requires --preflight-only")
     return args
@@ -681,8 +750,15 @@ def main() -> int:
         print(f"Gold SQL preflight passed for {len(questions)} questions; no LLM calls were made.")
         return 0
 
+    if args.agent and args.config == "baseline_sql":
+        args.config = "sql_agent"
     client = OpenAICompatibleClient.from_config(args.config)
     prompt_text = load_prompt_text(args.prompt, "system") if args.prompt else SYSTEM_PROMPT
+    if args.agent:
+        prompt_text = "\n".join(
+            (Path("configs/prompts") / name).read_text(encoding="utf-8")
+            for name in ("sql_generate.md", "sql_repair.md", "sql_empty.md")
+        )
     if args.prompt is not None:
         client.system_prompt = prompt_text
     snapshot_before = None
@@ -717,7 +793,9 @@ def main() -> int:
     suffix = f"_limit{args.limit}" if args.limit is not None else ""
     if args.runs > 1:
         suffix += f"_runs{args.runs}"
-    default_output = Path("eval/results") / f"baseline_{benchmark}_{args.split}{suffix}.json"
+    mode = "agent_no_repair" if args.no_repair else "agent_repair" if args.agent else "baseline"
+    output_mode = "baseline_v2" if mode == "baseline" else mode
+    default_output = Path("eval/results") / f"{output_mode}_{benchmark}_{args.split}{suffix}.json"
     output = args.output or args.resume or default_output
     metadata = {
         "run_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -748,11 +826,20 @@ def main() -> int:
         "schema_context_sha256": hashlib.sha256(schema_context.encode("utf-8")).hexdigest(),
         "split": args.split,
         "config": args.config,
+        "mode": mode,
+        "max_attempts": args.max_attempts if args.agent else 1,
         "runs": args.runs,
         "cache_enabled": not args.no_cache,
         "model": client.model,
         "base_url": client.base_url,
-        "prompt_file": str(args.prompt or Path("configs/prompts/baseline_sql.yaml")),
+        "prompt_file": str(
+            args.prompt
+            or (
+                Path("configs/prompts/sql_generate.md")
+                if args.agent
+                else Path("configs/prompts/baseline_sql_v2.yaml")
+            )
+        ),
         "prompt_sha256": hashlib.sha256(prompt_text.encode("utf-8")).hexdigest(),
         "completion_settings": {
             "temperature": getattr(client, "temperature", 0.0),
@@ -764,7 +851,7 @@ def main() -> int:
         "seed_profile": seed_profile,
         "delay_seconds": args.delay_seconds,
         "scoring_version": "question_aligned_v98_review1",
-        "one_model_completion_per_question": True,
+        "one_model_completion_per_question": not args.agent or args.no_repair,
     }
     source = args.resume or (output if output.exists() else None)
     try:
@@ -778,6 +865,19 @@ def main() -> int:
         print(
             f"Resuming {source}: {sum(is_evaluated(r) for r in records)} questions already scored."
         )
+    agent = (
+        SQLAgent(
+            llm=client.client,
+            executor=executor,
+            schema_context=schema_context,
+            max_attempts=args.max_attempts,
+            temperature=client.temperature,
+            max_tokens=client.max_tokens,
+            use_cache=not args.no_cache,
+        )
+        if args.agent
+        else None
+    )
     result = save_checkpoint(output, metadata, records, questions)
     print(f"Checkpoint: {output}", flush=True)
 
@@ -797,6 +897,8 @@ def main() -> int:
             runs=args.runs,
             delay_seconds=args.delay_seconds,
             use_cache=not args.no_cache,
+            agent=agent,
+            repair=not args.no_repair,
         )
     except KeyboardInterrupt:
         was_interrupted = True

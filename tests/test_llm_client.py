@@ -80,8 +80,11 @@ def test_rate_limit_waits_and_retries_at_most_three_times(tmp_path, monkeypatch)
 
     monkeypatch.setattr("src.llm.client.time.sleep", waits.append)
     client = LLMClient(
-        base_url="https://example.test", api_key="key", model="model",
-        cache_directory=tmp_path, transport=transport,
+        base_url="https://example.test",
+        api_key="key",
+        model="model",
+        cache_directory=tmp_path,
+        transport=transport,
     )
     content, metadata = client.complete(
         [{"role": "user", "content": "x"}], retries=3, use_cache=False
@@ -101,8 +104,11 @@ def test_rate_limit_exhaustion_stops_after_four_attempts(tmp_path, monkeypatch) 
 
     monkeypatch.setattr("src.llm.client.time.sleep", lambda _: None)
     client = LLMClient(
-        base_url="https://example.test", api_key="key", model="model",
-        cache_directory=tmp_path, transport=transport,
+        base_url="https://example.test",
+        api_key="key",
+        model="model",
+        cache_directory=tmp_path,
+        transport=transport,
     )
     with pytest.raises(LLMRequestError, match="rate limited"):
         client.complete([{"role": "user", "content": "x"}], retries=3, use_cache=False)
@@ -134,7 +140,10 @@ def test_http_forbidden_redacts_credentials_and_is_not_retried(tmp_path, monkeyp
     def urlopen(request, **kwargs):
         calls.append(request)
         raise urllib.error.HTTPError(
-            request.full_url, 403, "Forbidden", {},
+            request.full_url,
+            403,
+            "Forbidden",
+            {},
             io.BytesIO(b'{"error":{"message":"blocked: secret-key; error code: 1010"}}'),
         )
 
@@ -152,7 +161,8 @@ def test_http_forbidden_redacts_credentials_and_is_not_retried(tmp_path, monkeyp
 
 def test_provider_cooldown_and_daily_limit_parsing():
     assert rate_limit_details("tokens per minute (TPM). Please try again in 20.4525s.") == (
-        20.4525, False,
+        20.4525,
+        False,
     )
     assert rate_limit_details("tokens per day (TPD). Please try again in 1h2m3s.") == (3723.0, True)
     assert rate_limit_details("Please try again in 20s.", {"Retry-After": "25"}) == (25.0, False)
@@ -161,7 +171,10 @@ def test_provider_cooldown_and_daily_limit_parsing():
 def test_http_rate_limit_carries_cooldown(tmp_path, monkeypatch):
     def urlopen(request, **kwargs):
         raise urllib.error.HTTPError(
-            request.full_url, 429, "Too Many Requests", {"Retry-After": "21"},
+            request.full_url,
+            429,
+            "Too Many Requests",
+            {"Retry-After": "21"},
             io.BytesIO(b'{"error":{"message":"tokens per minute: Please try again in 20.4525s."}}'),
         )
 

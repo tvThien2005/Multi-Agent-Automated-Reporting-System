@@ -4,7 +4,12 @@ from pathlib import Path
 import pytest
 
 from eval import prepare_questions
-from eval.run_eval import REQUIRED_FIELDS, ensure_split_is_allowed, evaluate_question, load_questions
+from eval.run_eval import (
+    REQUIRED_FIELDS,
+    ensure_split_is_allowed,
+    evaluate_question,
+    load_questions,
+)
 from src.schemas import QueryResult
 
 
@@ -13,7 +18,9 @@ QUESTIONS_70 = Path("eval/questions.jsonl")
 
 
 def test_question_file_is_complete_and_split_before_eval() -> None:
-    records = [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line]
+    records = [
+        json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line
+    ]
     assert len(records) == 30
     assert {record["split"] for record in records} == {"dev", "heldout"}
     assert sum(record["split"] == "heldout" for record in records) == 6
@@ -43,6 +50,40 @@ def test_v70_has_independent_dev_and_heldout_splits() -> None:
     assert len(dev) == 70
     assert len(heldout) == 28
     assert all(question["benchmark_version"] == "2.0" for question in dev + heldout)
+
+
+def test_main_benchmark_counts_and_locked_questions() -> None:
+    from collections import Counter
+
+    questions = load_questions(QUESTIONS_70, "dev") + load_questions(QUESTIONS_70, "heldout")
+    assert Counter(q["difficulty"] for q in questions) == {
+        "easy": 22,
+        "medium": 35,
+        "hard": 19,
+        "unanswerable": 22,
+    }
+    by_id = {q["id"]: q for q in questions}
+    assert by_id["Q083"]["exclude_from_accuracy"] is True
+    assert not by_id["Q098"].get("exclude_from_accuracy", False)
+    assert len(load_questions(Path("eval/adversarial_security.jsonl"), "dev")) == 13
+    assert len(load_questions(Path("eval/robustness_noisy.jsonl"), "dev")) == 18
+
+
+def test_heldout_questions_are_absent_from_prompts() -> None:
+    import re
+
+    prompt_text = " ".join(
+        path.read_text(encoding="utf-8")
+        for path in Path("configs/prompts").rglob("*")
+        if path.is_file()
+    )
+
+    def normalize(text):
+        return re.sub(r"\s+", " ", text).strip().casefold()
+
+    prompt_text = normalize(prompt_text)
+    for question in load_questions(QUESTIONS_70, "heldout"):
+        assert normalize(question["question_vi"]) not in prompt_text, question["id"]
 
 
 def test_regenerating_v30_keeps_its_scoring_rules_and_v70_separate(monkeypatch, tmp_path) -> None:
@@ -75,7 +116,9 @@ def test_evaluator_records_question_aligned_and_strict_scores() -> None:
     class FakeExecutor:
         def execute(self, sql):
             if sql == "SELECT 1":
-                return QueryResult(rows=[{"makhuyenmai": "KM1", "tong_sotiengiam": 100}], truncated=False)
+                return QueryResult(
+                    rows=[{"makhuyenmai": "KM1", "tong_sotiengiam": 100}], truncated=False
+                )
             return QueryResult(
                 rows=[
                     {
@@ -89,7 +132,11 @@ def test_evaluator_records_question_aligned_and_strict_scores() -> None:
             )
 
     record = evaluate_question(
-        question, client=FakeClient(), schema_context="schema", executor=FakeExecutor(), use_cache=False
+        question,
+        client=FakeClient(),
+        schema_context="schema",
+        executor=FakeExecutor(),
+        use_cache=False,
     )
     assert record["correct"] is True
     assert record["strict_correct"] is False
@@ -115,7 +162,11 @@ def test_evaluator_keeps_previous_order_rule_in_strict_score() -> None:
             return QueryResult(rows=rows, truncated=False)
 
     record = evaluate_question(
-        question, client=FakeClient(), schema_context="schema", executor=FakeExecutor(), use_cache=False
+        question,
+        client=FakeClient(),
+        schema_context="schema",
+        executor=FakeExecutor(),
+        use_cache=False,
     )
     assert record["correct"] is True
     assert record["strict_correct"] is False

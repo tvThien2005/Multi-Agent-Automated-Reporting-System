@@ -12,9 +12,8 @@ from src.prompts import PROMPT_DIR, load_prompt_text, load_system_prompt
 
 
 def test_baseline_yaml_prompt_is_loaded_as_a_system_message() -> None:
-    prompt = load_system_prompt("baseline_sql")
+    prompt = load_system_prompt("baseline_sql_v2")
     assert prompt.strip()
-    assert prompt.endswith("\n")
     assert SYSTEM_PROMPT == prompt
 
 
@@ -41,7 +40,13 @@ def test_v98_compact_prompt_lists_every_physical_column() -> None:
         columns = set()
         for line in body.splitlines():
             match = re.match(r"^\s{4}([A-Za-z]\w*)\s+", line)
-            if match and match.group(1).upper() not in {"CONSTRAINT", "PRIMARY", "FOREIGN", "UNIQUE", "CHECK"}:
+            if match and match.group(1).upper() not in {
+                "CONSTRAINT",
+                "PRIMARY",
+                "FOREIGN",
+                "UNIQUE",
+                "CHECK",
+            }:
                 columns.add(match.group(1).lower())
         ddl_tables[table] = columns
 

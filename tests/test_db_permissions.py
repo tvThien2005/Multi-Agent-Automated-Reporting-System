@@ -35,4 +35,6 @@ def test_reader_cannot_write_or_change_schema(reader_connection, statement: str)
     with reader_connection.cursor() as cursor:
         with pytest.raises(psycopg2.Error) as error:
             cursor.execute(statement)
-    assert "read-only" in str(error.value).lower() or "permission denied" in str(error.value).lower()
+    assert (
+        "read-only" in str(error.value).lower() or "permission denied" in str(error.value).lower()
+    )

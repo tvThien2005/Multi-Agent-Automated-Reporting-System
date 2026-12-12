@@ -50,7 +50,7 @@ from psycopg2.extras import execute_values
 load_dotenv()
 
 SEED = 20261112
-ANCHOR_DATE = date(2026, 11, 12)# "hôm nay" cố định của bộ dữ liệu
+ANCHOR_DATE = date(2026, 11, 12)  # "hôm nay" cố định của bộ dữ liệu
 NUM_CUSTOMERS = 3000
 NUM_DUPLICATE_CUSTOMERS = 30
 NUM_PRODUCTS = 150
@@ -395,7 +395,11 @@ def generate_orders(
         for pid in pids:
             pid = int(pid)
             unit = unit_price(products[pid], d)
-            qty = 1 if unit >= 10_000_000 else random.choices([1, 2, 3], weights=[0.72, 0.20, 0.08])[0]
+            qty = (
+                1
+                if unit >= 10_000_000
+                else random.choices([1, 2, 3], weights=[0.72, 0.20, 0.08])[0]
+            )
             lines.append((pid, qty, unit))
 
         raw_total = sum(q * u for _, q, u in lines)
@@ -539,7 +543,7 @@ def inject_controlled_cases(customers, orders):
             o["expected"] = max(o["date"], o["delivered_date"] - timedelta(days=1))
         o["stored_total"] = o["total"]
     # Exactly 0.5%, non-canceled October orders: >1 VND, observable by Q055.
-    corrupt = [o for o in october if o["status"] != ST_CANCELLED][:round(len(orders) * 0.005)]
+    corrupt = [o for o in october if o["status"] != ST_CANCELLED][: round(len(orders) * 0.005)]
     for o in corrupt:
         o["stored_total"] = o["total"] + 1000
     processing = [o for o in orders if o["status"] == ST_PROCESSING]
@@ -573,7 +577,13 @@ def assign_segments(customers: list[dict], orders: list[dict]) -> None:
     for rank, c in enumerate(active):
         share = rank / max(1, n)
         c["segment"] = (
-            "VIP" if share < 0.05 else "Platinum" if share < 0.20 else "Gold" if share < 0.50 else "Silver"
+            "VIP"
+            if share < 0.05
+            else "Platinum"
+            if share < 0.20
+            else "Gold"
+            if share < 0.50
+            else "Silver"
         )
 
 
@@ -594,8 +604,16 @@ def compute_ground_truth(
 ) -> dict:
     valid = [o for o in orders if o["status"] != ST_CANCELLED]
 
-    mt_recent = sum(o["total"] for o in valid if o["region"] == MIEN_TRUNG and in_recent(o["date"], MIEN_TRUNG_WINDOW_DAYS))
-    mt_prev = sum(o["total"] for o in valid if o["region"] == MIEN_TRUNG and in_previous(o["date"], MIEN_TRUNG_WINDOW_DAYS))
+    mt_recent = sum(
+        o["total"]
+        for o in valid
+        if o["region"] == MIEN_TRUNG and in_recent(o["date"], MIEN_TRUNG_WINDOW_DAYS)
+    )
+    mt_prev = sum(
+        o["total"]
+        for o in valid
+        if o["region"] == MIEN_TRUNG and in_previous(o["date"], MIEN_TRUNG_WINDOW_DAYS)
+    )
     all_recent = sum(o["total"] for o in valid if in_recent(o["date"], MIEN_TRUNG_WINDOW_DAYS))
     all_prev = sum(o["total"] for o in valid if in_previous(o["date"], MIEN_TRUNG_WINDOW_DAYS))
 
@@ -648,9 +666,13 @@ def compute_ground_truth(
                 "san_pham_id": PLANTED_PRODUCT_ID,
                 "so_don_da_giao_co_sp_42": len(with_42),
                 "ty_le_hoan_sp_42": round(len(refunded_42) / len(with_42), 3) if with_42 else None,
-                "ty_le_hoan_cac_don_con_lai": round(len(refunded_other) / len(without_42), 3) if without_42 else None,
+                "ty_le_hoan_cac_don_con_lai": round(len(refunded_other) / len(without_42), 3)
+                if without_42
+                else None,
                 "diem_danh_gia_tb_sp_42": round(sum(r42) / len(r42), 2) if r42 else None,
-                "diem_danh_gia_tb_cac_sp_khac": round(sum(rother) / len(rother), 2) if rother else None,
+                "diem_danh_gia_tb_cac_sp_khac": round(sum(rother) / len(rother), 2)
+                if rother
+                else None,
             },
         },
         "dirty_data": {
@@ -709,7 +731,15 @@ def insert_all(
     bulk(
         "INSERT INTO khach_hang (id, hoTen, email, soDienThoai, khuVucId, ngayDangKy, phanKhuc) VALUES %s",
         [
-            (c["id"], c["name"], c["email"], c["phone"], REGION_ID[c["region"]], c["reg"], c["segment"])
+            (
+                c["id"],
+                c["name"],
+                c["email"],
+                c["phone"],
+                REGION_ID[c["region"]],
+                c["reg"],
+                c["segment"],
+            )
             for c in customers
         ],
     )
@@ -722,7 +752,15 @@ def insert_all(
     bulk(
         "INSERT INTO don_hang (id, khachHangId, ngayDat, trangThai, tongTien, khuVucId, lyDoHuy) VALUES %s",
         [
-            (o["id"], o["customer"]["id"], o["date"], o["status"], o.get("stored_total", o["total"]), REGION_ID[o["region"]], o["cancel_reason"])
+            (
+                o["id"],
+                o["customer"]["id"],
+                o["date"],
+                o["status"],
+                o.get("stored_total", o["total"]),
+                REGION_ID[o["region"]],
+                o["cancel_reason"],
+            )
             for o in orders
         ],
     )
@@ -757,7 +795,14 @@ def insert_all(
     bulk(
         "INSERT INTO van_chuyen (donHangId, nhaVanChuyen, phiVanChuyen, ngayGiaoDuKien, ngayGiaoThucTe, trangThai) VALUES %s",
         [
-            (o["id"], o["carrier"], o["ship_fee"], o["expected"], o["delivered_date"], o.get("shipping_status", o["status"]))
+            (
+                o["id"],
+                o["carrier"],
+                o["ship_fee"],
+                o["expected"],
+                o["delivered_date"],
+                o.get("shipping_status", o["status"]),
+            )
             for o in orders
         ],
     )
@@ -773,7 +818,13 @@ def insert_all(
     snapshot_time = datetime.combine(ANCHOR_DATE, time(0, 0))
     for p in products.values():
         bucket = random.choices(["out", "low", "ok"], weights=[0.08, 0.32, 0.60])[0]
-        qty = 0 if bucket == "out" else random.randint(10, 80) if bucket == "low" else random.randint(100, 800)
+        qty = (
+            0
+            if bucket == "out"
+            else random.randint(10, 80)
+            if bucket == "low"
+            else random.randint(100, 800)
+        )
         stock_rows.append((p["id"], qty, snapshot_time))
 
         for _ in range(random.randint(2, 5)):
@@ -826,6 +877,7 @@ def main() -> None:
         connection.close()
 
     from db.measure_data import export_measurements
+
     export_measurements(DB_CONFIG)
     out_path = Path(__file__).resolve().parents[1] / "eval" / "ground_truth.json"
 

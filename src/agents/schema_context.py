@@ -63,8 +63,10 @@ class SchemaContextBuilder:
                 line = f"- {column}: {data_type}"
                 if comment:
                     line += f" — {comment}"
-                if (values := examples.get((table, column))):
+                if values := examples.get((table, column)):
                     line += f"; examples: {', '.join(values)}"
                 rendered.append(line)
-        rendered.append("\nBusiness notes:\n" + self.business_notes.read_text(encoding="utf-8").strip())
+        rendered.append(
+            "\nBusiness notes:\n" + self.business_notes.read_text(encoding="utf-8").strip()
+        )
         return "\n".join(rendered)

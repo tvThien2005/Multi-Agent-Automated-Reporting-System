@@ -86,14 +86,22 @@ def test_seed_status_values_and_order_total_integrity(admin_connection) -> None:
         WHERE d.tongtien <> COALESCE(lines.line_total, 0) - COALESCE(discounts.discount_total, 0)
         """,
     )
-    assert 0.002 <= mismatched_totals / _scalar(admin_connection, "SELECT COUNT(*) FROM don_hang") <= 0.01
+    assert (
+        0.002
+        <= mismatched_totals / _scalar(admin_connection, "SELECT COUNT(*) FROM don_hang")
+        <= 0.01
+    )
 
 
 def test_documented_dirty_data_counts_match_database(admin_connection) -> None:
     expected = _ground_truth()["dirty_data"]
     actual = {
-        "khach_hang_thieu_hoTen": _scalar(admin_connection, "SELECT COUNT(*) FROM khach_hang WHERE hoten IS NULL"),
-        "khach_hang_thieu_email": _scalar(admin_connection, "SELECT COUNT(*) FROM khach_hang WHERE email IS NULL"),
+        "khach_hang_thieu_hoTen": _scalar(
+            admin_connection, "SELECT COUNT(*) FROM khach_hang WHERE hoten IS NULL"
+        ),
+        "khach_hang_thieu_email": _scalar(
+            admin_connection, "SELECT COUNT(*) FROM khach_hang WHERE email IS NULL"
+        ),
         "khach_hang_thieu_soDienThoai": _scalar(
             admin_connection, "SELECT COUNT(*) FROM khach_hang WHERE sodienthoai IS NULL"
         ),
@@ -105,7 +113,9 @@ def test_documented_dirty_data_counts_match_database(admin_connection) -> None:
               AND DATE '2026-11-12' - ngaydat > 4
             """,
         ),
-        "don_da_huy": _scalar(admin_connection, "SELECT COUNT(*) FROM don_hang WHERE trangthai = 'Đã hủy'"),
+        "don_da_huy": _scalar(
+            admin_connection, "SELECT COUNT(*) FROM don_hang WHERE trangthai = 'Đã hủy'"
+        ),
     }
     for key, value in actual.items():
         assert value == expected[key]

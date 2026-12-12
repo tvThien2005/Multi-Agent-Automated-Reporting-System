@@ -16,7 +16,7 @@ from src.llm.client import CompletionMetadata, LLMClient
 from src.prompts import load_prompt_text, load_system_prompt
 
 
-SYSTEM_PROMPT = load_system_prompt("baseline_sql")
+SYSTEM_PROMPT = load_system_prompt("baseline_sql_v2")
 
 SQL_RESPONSE_FORMAT = {
     "type": "json_schema",
@@ -116,6 +116,7 @@ class OpenAICompatibleClient:
             use_cache=use_cache,
             response_format=SQL_RESPONSE_FORMAT,
             reasoning_effort="low",
+            agent_name="baseline_sql",
         )
         return content
 

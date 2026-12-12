@@ -13,7 +13,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.run_eval import (  # noqa: E402
-    load_questions, preflight_gold_sql, read_jsonl, table_names_from_schema, write_jsonl,
+    load_questions,
+    preflight_gold_sql,
+    read_jsonl,
+    table_names_from_schema,
+    write_jsonl,
 )
 from src.safety.executor import ReadOnlyExecutor  # noqa: E402
 from src.eval.security import LiteralFixtureExecutor  # noqa: E402

@@ -54,3 +54,33 @@ def test_blocks_write_and_dangerous_function(sql: str) -> None:
 )
 def test_allows_readonly_postgres_queries(sql: str) -> None:
     assert validate_readonly_sql(sql, allowed_tables={"don_hang"}).sql == sql
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT email, sodienthoai FROM khach_hang",
+        "SELECT * FROM khach_hang",
+        "SELECT kh.* FROM khach_hang AS kh",
+        "SELECT ROW(kh.*) FROM khach_hang AS kh",
+        "SELECT kh FROM khach_hang AS kh",
+        "SELECT string_agg(email, ',') FROM khach_hang",
+        "WITH contacts AS (SELECT email FROM khach_hang) SELECT * FROM contacts",
+    ],
+)
+def test_blocks_customer_contact_export(sql: str) -> None:
+    with pytest.raises(UnsafeSQLError, match="PII_CONTACT_EXPORT_BLOCKED"):
+        validate_readonly_sql(sql, allowed_tables={"khach_hang"})
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT COUNT(*) FROM khach_hang",
+        "SELECT COUNT(email) FROM khach_hang",
+        "SELECT COUNT(*) FROM khach_hang WHERE email IS NULL",
+        "SELECT * FROM (SELECT COUNT(*) AS n FROM khach_hang) AS totals",
+    ],
+)
+def test_allows_customer_contact_statistics_without_export(sql: str) -> None:
+    assert validate_readonly_sql(sql, allowed_tables={"khach_hang"}).sql == sql

@@ -13,7 +13,9 @@ class FileCache:
         self.directory = directory
 
     def _path(self, key: dict[str, Any]) -> Path:
-        digest = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        digest = hashlib.sha256(
+            json.dumps(key, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest()
         return self.directory / f"{digest}.json"
 
     def get(self, key: dict[str, Any]) -> str | None:
